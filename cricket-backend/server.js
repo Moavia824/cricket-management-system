@@ -3,6 +3,7 @@ const express = require("express");
 const connectDB = require("./src/config/db");
 const tournamentRoutes = require("./src/routes/tournamentRoutes");
 const errorHandler = require("./src/middleware/errorHandler");
+const teamRoutes = require("./src/routes/teamRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -13,8 +14,10 @@ app.get("/", (req, res) => {
     res.send("API Running");
 });
 
+app.use("/api/teams", teamRoutes);
 app.use("/api/tournaments", tournamentRoutes);
 app.use(errorHandler);
+
 
 const startServer = async () => {
     try {
