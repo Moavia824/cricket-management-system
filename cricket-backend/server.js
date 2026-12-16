@@ -5,6 +5,7 @@ const tournamentRoutes = require("./src/routes/tournamentRoutes");
 const errorHandler = require("./src/middleware/errorHandler");
 const teamRoutes = require("./src/routes/teamRoutes");
 const playerRoutes = require("./src/routes/playerRoutes");
+const matchRoutes = require("./src/routes/matchRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -18,6 +19,7 @@ app.get("/", (req, res) => {
 app.use("/api/teams", teamRoutes);
 app.use("/api/tournaments", tournamentRoutes);
 app.use("/api/players", playerRoutes);
+app.use("/api/matches", matchRoutes);
 app.use(errorHandler);
 
 

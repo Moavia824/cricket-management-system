@@ -1,0 +1,47 @@
+const mongoose = require('mongoose');
+const { Schema } = mongoose;
+
+const matchSchema = new Schema(
+  {
+    tournament: {
+      type: Schema.Types.ObjectId,
+      ref: 'Tournament',
+      required: true
+    },
+    teamA: {
+      type: Schema.Types.ObjectId,
+      ref: 'Team',
+      required: true
+    },
+    teamB: {
+      type: Schema.Types.ObjectId,
+      ref: 'Team',
+      required: true
+    },
+    matchDate: {
+      type: Date,
+      required: true
+    },
+    status: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      enum: {
+        values: ['SCHEDULED', 'LIVE', 'COMPLETED', 'ABANDONED'],
+        message: '{VALUE} is an invalid operational match state tracking token'
+      },
+      default: 'SCHEDULED'
+    },
+    isDeleted: {
+      type: Boolean,
+      default: false
+    }
+  },
+  {
+    timestamps: true
+  }
+);
+
+const Match = mongoose.model('Match', matchSchema);
+
+module.exports = Match;
