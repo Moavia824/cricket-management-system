@@ -4,6 +4,7 @@ const Match = require("../models/Match");
 const Tournament = require("../models/Tournament");
 const Team = require("../models/Team");
 const asyncHandler = require("../utils/asyncHandler");
+const Innings = require("../models/Innings");
 
 // Helper: Validate match date within tournament dates
 const isMatchDateWithinTournament = (matchDate, tournament) => {
@@ -315,10 +316,226 @@ const deleteMatch = asyncHandler(async (req, res) => {
   });
 });
 
+
+const startMatch = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { tossWinner, tossDecision } = req.body || {};
+
+  // 1. Validate request body
+  if (!tossWinner || !tossDecision) {
+    return res.status(400).json({
+      success: false,
+      message: "Toss winner and toss decision are required",
+    });
+  }
+
+  if (
+    typeof tossWinner !== "string" ||
+    !mongoose.Types.ObjectId.isValid(tossWinner)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid toss winner ID",
+    });
+  }
+
+  if (!["BAT", "BOWL"].includes(tossDecision)) {
+    return res.status(400).json({
+      success: false,
+      message: "Toss decision must be BAT or BOWL",
+    });
+  }
+
+  // 2. Start database transaction
+  const result = await mongoose.connection.transaction(
+    async (session) => {
+      // Find match
+      const match = await Match.findOne({
+        _id: id,
+        isDeleted: false,
+      }).session(session);
+
+      if (!match) {
+        return {
+          statusCode: 404,
+          body: {
+            success: false,
+            message: "Match not found",
+          },
+        };
+      }
+
+      // Prevent duplicate start
+      if (match.status !== "SCHEDULED") {
+        return {
+          statusCode: 409,
+          body: {
+            success: false,
+            message: "Only scheduled matches can be started",
+          },
+        };
+      }
+
+      // Verify tournament
+      const tournament = await Tournament.findById(
+        match.tournament
+      ).session(session);
+
+      if (!tournament || tournament.isDeleted) {
+        return {
+          statusCode: 404,
+          body: {
+            success: false,
+            message: "Tournament not found or inactive",
+          },
+        };
+      }
+
+      if (!["UPCOMING", "LIVE"].includes(tournament.status)) {
+        return {
+          statusCode: 409,
+          body: {
+            success: false,
+            message: "Tournament is not available for play",
+          },
+        };
+      }
+
+      // Only limited-overs cricket is currently supported
+      if (!["T20", "ODI", "Custom"].includes(tournament.format)) {
+        return {
+          statusCode: 400,
+          body: {
+            success: false,
+            message: "Unsupported tournament format for scoring",
+          },
+        };
+      }
+
+      const oversLimit = tournament.overs;
+
+      if (
+        !Number.isInteger(oversLimit) ||
+        oversLimit < 1 ||
+        (tournament.format === "T20" && oversLimit !== 20) ||
+        (tournament.format === "ODI" && oversLimit !== 50)
+      ) {
+        return {
+          statusCode: 400,
+          body: {
+            success: false,
+            message: "Invalid tournament overs configuration",
+          },
+        };
+      }
+
+      // Verify both participating teams
+      const teams = await Team.find({
+        _id: { $in: [match.teamA, match.teamB] },
+        tournament: match.tournament,
+        isDeleted: false,
+      }).session(session);
+
+      if (teams.length !== 2) {
+        return {
+          statusCode: 409,
+          body: {
+            success: false,
+            message: "Both participating teams must be active",
+          },
+        };
+      }
+
+      // Verify toss winner
+      const winnerId = tossWinner.toLowerCase();
+      const teamA = match.teamA.toString();
+      const teamB = match.teamB.toString();
+
+      if (![teamA, teamB].includes(winnerId)) {
+        return {
+          statusCode: 400,
+          body: {
+            success: false,
+            message: "Toss winner must be a participating team",
+          },
+        };
+      }
+
+      // Verify innings does not already exist
+      const existingInnings = await Innings.exists({
+        match: match._id,
+      }).session(session);
+
+      if (existingInnings) {
+        return {
+          statusCode: 409,
+          body: {
+            success: false,
+            message: "Innings already exists for this match",
+          },
+        };
+      }
+
+      // 3. Calculate batting and bowling teams
+      const tossLoser =
+        winnerId === teamA ? teamB : teamA;
+
+      const battingTeam =
+        tossDecision === "BAT" ? winnerId : tossLoser;
+
+      const bowlingTeam =
+        tossDecision === "BAT" ? tossLoser : winnerId;
+
+      // 4. Update match
+      match.tossWinner = winnerId;
+      match.tossDecision = tossDecision;
+      match.startedAt = new Date();
+      match.status = "LIVE";
+
+      await match.save({ session });
+
+      // 5. Create first innings
+      const innings = new Innings({
+        match: match._id,
+        battingTeam,
+        bowlingTeam,
+        inningsNumber: 1,
+        oversLimit,
+      });
+
+      await innings.save({ session });
+
+      // 6. Update tournament status
+      if (tournament.status === "UPCOMING") {
+        tournament.status = "LIVE";
+
+        await tournament.save({ session });
+      }
+
+      return {
+        statusCode: 200,
+        body: {
+          success: true,
+          message: "Match started successfully",
+          data: {
+            match,
+            innings,
+          },
+        },
+      };
+    }
+  );
+
+  // 7. Respond only after transaction succeeds
+  return res.status(result.statusCode).json(result.body);
+});
+
+
 module.exports = {
   createMatch,
   getAllMatches,
   getMatchById,
   updateMatch,
   deleteMatch,
+  startMatch,
 };

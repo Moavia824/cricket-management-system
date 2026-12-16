@@ -7,12 +7,15 @@ const {
   getMatchById,
   updateMatch,
   deleteMatch,
+  startMatch,
 } = require("../controllers/matchController");
 
 const router = express.Router();
 
 router.get("/", getAllMatches);
 router.post("/", createMatch);
+
+router.post("/:id/start", validateObjectId, startMatch);
 
 router.get("/:id", validateObjectId, getMatchById);
 router.put("/:id", validateObjectId, updateMatch);
