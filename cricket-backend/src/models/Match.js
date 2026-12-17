@@ -18,6 +18,18 @@ const matchSchema = new Schema(
       ref: "Team",
       required: true,
     },
+    teamAPlayers: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Player",
+      },
+    ],
+    teamBPlayers: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Player",
+      },
+    ],
     matchDate: {
       type: Date,
       required: true,
@@ -34,6 +46,40 @@ const matchSchema = new Schema(
     },
     startedAt: {
       type: Date,
+      default: null,
+    },
+    completedAt: {
+      type: Date,
+      default: null,
+    },
+    result: {
+      type: new Schema(
+        {
+          type: {
+            type: String,
+            enum: ["WIN", "TIE"],
+            required: true,
+          },
+          winnerTeam: {
+            type: Schema.Types.ObjectId,
+            ref: "Team",
+            default: null,
+          },
+          margin: {
+            type: Number,
+            min: 0,
+            default: 0,
+          },
+          marginType: {
+            type: String,
+            enum: ["RUNS", "WICKETS"],
+            default: null,
+          },
+        },
+        {
+          _id: false,
+        },
+      ),
       default: null,
     },
     status: {

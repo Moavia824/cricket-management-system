@@ -5,6 +5,7 @@ const Tournament = require("../models/Tournament");
 const Team = require("../models/Team");
 const asyncHandler = require("../utils/asyncHandler");
 const Innings = require("../models/Innings");
+const Player = require("../models/Player");
 
 // Helper: Validate match date within tournament dates
 const isMatchDateWithinTournament = (matchDate, tournament) => {
@@ -531,6 +532,148 @@ const startMatch = asyncHandler(async (req, res) => {
 });
 
 
+const setPlayingXI = asyncHandler(async (req, res) => {
+  const { id } = req.params;
+  const { teamAPlayers, teamBPlayers } = req.body || {};
+
+  // 1. Validate arrays
+  if (
+    !Array.isArray(teamAPlayers) ||
+    !Array.isArray(teamBPlayers)
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Both team lineups must be provided as arrays",
+    });
+  }
+
+  // 2. Validate squad size
+  if (teamAPlayers.length !== 11 || teamBPlayers.length !== 11) {
+    return res.status(400).json({
+      success: false,
+      message: "Each team must contain exactly 11 players",
+    });
+  }
+
+  const allPlayers = [...teamAPlayers, ...teamBPlayers];
+
+  // 3. Validate Player ObjectIds
+  const invalidIds = allPlayers.filter(
+    (playerId) =>
+      typeof playerId !== "string" ||
+      !mongoose.Types.ObjectId.isValid(playerId)
+  );
+
+  if (invalidIds.length > 0) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid player IDs found",
+      invalidIds,
+    });
+  }
+
+  // 4. Prevent duplicate players
+  const normalizedIds = allPlayers.map(
+    (playerId) => playerId.toLowerCase()
+  );
+
+  if (new Set(normalizedIds).size !== 22) {
+    return res.status(400).json({
+      success: false,
+      message: "Duplicate players are not allowed",
+    });
+  }
+
+  // 5. Verify match
+  const match = await Match.findOne({
+    _id: id,
+    isDeleted: false,
+  });
+
+  if (!match) {
+    return res.status(404).json({
+      success: false,
+      message: "Match not found",
+    });
+  }
+
+  if (!["SCHEDULED", "LIVE"].includes(match.status)) {
+    return res.status(409).json({
+      success: false,
+      message: "Lineups cannot be configured for this match",
+    });
+  }
+
+  // 6. Prevent overwriting existing lineups
+  if (
+    match.teamAPlayers?.length > 0 ||
+    match.teamBPlayers?.length > 0
+  ) {
+    return res.status(409).json({
+      success: false,
+      message: "Playing XI has already been configured",
+    });
+  }
+
+  // 7. Verify all selected players
+  const verifiedPlayers = await Player.find({
+    isDeleted: false,
+    $or: [
+      {
+        _id: { $in: teamAPlayers },
+        team: match.teamA,
+      },
+      {
+        _id: { $in: teamBPlayers },
+        team: match.teamB,
+      },
+    ],
+  });
+
+  if (verifiedPlayers.length !== 22) {
+    return res.status(400).json({
+      success: false,
+      message:
+        "One or more players are inactive, missing, or belong to the wrong team",
+    });
+  }
+
+  // 8. Save both lineups atomically
+  const updatedMatch = await Match.findOneAndUpdate(
+    {
+      _id: id,
+      isDeleted: false,
+      status: { $in: ["SCHEDULED", "LIVE"] },
+      "teamAPlayers.0": { $exists: false },
+      "teamBPlayers.0": { $exists: false },
+    },
+    {
+      $set: {
+        teamAPlayers,
+        teamBPlayers,
+      },
+    },
+    {
+      new: true,
+      runValidators: true,
+    }
+  );
+
+  if (!updatedMatch) {
+    return res.status(409).json({
+      success: false,
+      message: "Match state or lineup has already changed",
+    });
+  }
+
+  return res.status(200).json({
+    success: true,
+    message: "Playing XI configured successfully",
+    data: updatedMatch,
+  });
+});
+
+
 module.exports = {
   createMatch,
   getAllMatches,
@@ -538,4 +681,5 @@ module.exports = {
   updateMatch,
   deleteMatch,
   startMatch,
+  setPlayingXI,
 };

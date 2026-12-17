@@ -75,6 +75,36 @@ const inningsSchema = new Schema(
       }
     },
 
+    currentStriker: {
+    type: Schema.Types.ObjectId,
+    ref: "Player",
+    default: null
+},
+
+currentNonStriker: {
+    type: Schema.Types.ObjectId,
+    ref: "Player",
+    default: null
+},
+
+currentBowler: {
+    type: Schema.Types.ObjectId,
+    ref: "Player",
+    default: null
+},
+
+dismissedPlayers: [{
+    type: Schema.Types.ObjectId,
+    ref: "Player"
+}],
+
+nextDeliverySequence: {
+    type: Number,
+    default: 1,
+    min: 1,
+    validate: Number.isInteger
+},
+
     status: {
       type: String,
       enum: ["IN_PROGRESS", "COMPLETED"],
