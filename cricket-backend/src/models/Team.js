@@ -43,4 +43,9 @@ teamSchema.index(
   { unique: true }
 );
 
+teamSchema.index({
+  tournament: 1,
+  isDeleted: 1
+});
+
 module.exports = mongoose.model("Team", teamSchema);

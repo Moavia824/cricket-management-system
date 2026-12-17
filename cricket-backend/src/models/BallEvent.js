@@ -156,4 +156,11 @@ ballEventSchema.index(
   { unique: true }
 );
 
+ballEventSchema.index({
+  innings: 1,
+  bowler: 1,
+  isUndone: 1,
+  isLegalDelivery: 1
+});
+
 module.exports = mongoose.model("BallEvent", ballEventSchema);

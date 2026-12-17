@@ -104,4 +104,16 @@ const matchSchema = new Schema(
 
 const Match = mongoose.model("Match", matchSchema);
 
+matchSchema.index({
+  tournament: 1,
+  isDeleted: 1,
+  status: 1
+});
+
+matchSchema.index({
+  isDeleted: 1,
+  status: 1,
+  matchDate: 1
+});
+
 module.exports = Match;

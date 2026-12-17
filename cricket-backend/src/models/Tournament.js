@@ -54,6 +54,13 @@ const tournamentSchema = new Schema(
   }
 );
 
+tournamentSchema.index({
+  isDeleted: 1,
+  status: 1,
+  startDate: 1,
+  _id: 1
+});
+
 const Tournament = mongoose.model('Tournament', tournamentSchema);
 
 module.exports = Tournament;
