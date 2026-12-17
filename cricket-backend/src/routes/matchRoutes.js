@@ -1,5 +1,9 @@
+
 const express = require("express");
-const validateObjectId = require("../middleware/validateObjectId");
+
+const validateObjectId = require(
+  "../middleware/validateObjectId"
+);
 
 const {
   createMatch,
@@ -8,19 +12,32 @@ const {
   updateMatch,
   deleteMatch,
   startMatch,
-  setPlayingXI,
+  setPlayingXI
 } = require("../controllers/matchController");
+
+const {
+  getMatchScorecard
+} = require("../controllers/scorecardController");
 
 const router = express.Router();
 
 router.get("/", getAllMatches);
 router.post("/", createMatch);
 
+router.get(
+  "/:id/scorecard",
+  validateObjectId,
+  getMatchScorecard
+);
+
 router.post("/:id/start", validateObjectId, startMatch);
+
 router.put("/:id/lineup", validateObjectId, setPlayingXI);
 
 router.get("/:id", validateObjectId, getMatchById);
+
 router.put("/:id", validateObjectId, updateMatch);
+
 router.delete("/:id", validateObjectId, deleteMatch);
 
 module.exports = router;
