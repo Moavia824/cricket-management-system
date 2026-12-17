@@ -6,7 +6,8 @@ const {
   getAllTournaments,
   getTournamentById,
   updateTournament,
-  deleteTournament
+  deleteTournament,
+  completeTournament
 } = require("../controllers/tournamentController");
 
 const {
@@ -41,5 +42,7 @@ router.get("/:id", validateObjectId, getTournamentById);
 router.put("/:id", validateObjectId, updateTournament);
 
 router.delete("/:id", validateObjectId, deleteTournament);
+
+router.post("/:id/complete", validateObjectId, completeTournament);
 
 module.exports = router;

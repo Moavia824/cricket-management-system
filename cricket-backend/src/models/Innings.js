@@ -107,7 +107,7 @@ nextDeliverySequence: {
 
     status: {
       type: String,
-      enum: ["IN_PROGRESS", "COMPLETED"],
+      enum: ["IN_PROGRESS", "COMPLETED", "ABANDONED"],
       default: "IN_PROGRESS"
     }
   },

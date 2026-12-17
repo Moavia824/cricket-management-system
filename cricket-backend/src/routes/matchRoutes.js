@@ -12,7 +12,8 @@ const {
   updateMatch,
   deleteMatch,
   startMatch,
-  setPlayingXI
+  setPlayingXI,
+  abandonMatch,
 } = require("../controllers/matchController");
 
 const {
@@ -31,6 +32,12 @@ router.get(
 );
 
 router.post("/:id/start", validateObjectId, startMatch);
+
+router.post(
+  "/:id/abandon",
+  validateObjectId,
+  abandonMatch
+);
 
 router.put("/:id/lineup", validateObjectId, setPlayingXI);
 

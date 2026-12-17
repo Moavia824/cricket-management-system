@@ -52,6 +52,17 @@ const matchSchema = new Schema(
       type: Date,
       default: null,
     },
+    abandonedAt: {
+  type: Date,
+  default: null
+},
+
+abandonReason: {
+  type: String,
+  trim: true,
+  maxlength: 200,
+  default: null
+},
     result: {
       type: new Schema(
         {

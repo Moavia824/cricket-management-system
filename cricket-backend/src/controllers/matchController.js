@@ -265,7 +265,7 @@ const updateMatch = asyncHandler(async (req, res) => {
       });
     }
 
-    if (!["SCHEDULED", "ABANDONED"].includes(status)) {
+    if (status !== "SCHEDULED") {
       return res.status(409).json({
         success: false,
         message: "Status change requires a match lifecycle operation",
@@ -674,6 +674,114 @@ const setPlayingXI = asyncHandler(async (req, res) => {
 });
 
 
+const abandonMatch = asyncHandler(async (req, res) => {
+
+  const { id } = req.params;
+  const { reason } = req.body || {};
+
+  // 1. Validate abandonment reason
+
+  if (
+    typeof reason !== "string" ||
+    !reason.trim() ||
+    reason.trim().length > 200
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Abandonment reason must contain 1 to 200 characters"
+    });
+  }
+
+  // 2. Start transaction
+
+  const result = await mongoose.connection.transaction(
+    async (session) => {
+
+      const match = await Match.findOne({
+        _id: id,
+        isDeleted: false
+      }).session(session);
+
+      // 3. Verify match
+
+      if (!match) {
+        return {
+          statusCode: 404,
+          body: {
+            success: false,
+            message: "Match not found"
+          }
+        };
+      }
+
+      // 4. Verify match lifecycle state
+
+      if (
+        !["SCHEDULED", "LIVE"].includes(match.status)
+      ) {
+        return {
+          statusCode: 409,
+          body: {
+            success: false,
+            message:
+              "Only scheduled or live matches can be abandoned"
+          }
+        };
+      }
+
+      // 5. Mark match abandoned
+
+      match.status = "ABANDONED";
+
+      match.abandonedAt = new Date();
+
+      match.abandonReason = reason.trim();
+
+      match.result = null;
+
+      await match.save({ session });
+
+      // 6. Stop all active innings
+
+      const updatedInnings = await Innings.updateMany(
+        {
+          match: match._id,
+          status: "IN_PROGRESS"
+        },
+        {
+          $set: {
+            status: "ABANDONED"
+          }
+        },
+        {
+          session
+        }
+      );
+
+      // 7. Return result
+
+      return {
+        statusCode: 200,
+        body: {
+          success: true,
+          message: "Match abandoned successfully",
+
+          data: {
+            match,
+
+            inningsAbandoned:
+              updatedInnings.modifiedCount
+          }
+        }
+      };
+    }
+  );
+
+  return res.status(result.statusCode).json(result.body);
+});
+
+
+
 module.exports = {
   createMatch,
   getAllMatches,
@@ -682,4 +790,5 @@ module.exports = {
   deleteMatch,
   startMatch,
   setPlayingXI,
+  abandonMatch
 };

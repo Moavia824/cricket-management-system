@@ -8,17 +8,33 @@ const BallEvent = require("../models/BallEvent");
 const calculateMatchResult = require("../services/matchResultService");
 
 // Convert legal balls into scoreboard overs
+
 const formatInnings = (innings) => {
+
   const overs = Math.floor(innings.legalBalls / 6);
+
   const balls = innings.legalBalls % 6;
+
+  const scoringFinished =
+    innings.status !== "IN_PROGRESS" ||
+    innings.wickets >= 10 ||
+    innings.legalBalls >= innings.oversLimit * 6 ||
+    (
+      innings.target !== null &&
+      innings.totalRuns >= innings.target
+    );
 
   return {
     ...innings,
+
     overs: `${overs}.${balls}`,
-    remainingBalls: Math.max(
-      0,
-      innings.oversLimit * 6 - innings.legalBalls
-    ),
+
+    remainingBalls: scoringFinished
+      ? 0
+      : Math.max(
+          0,
+          innings.oversLimit * 6 - innings.legalBalls
+        )
   };
 };
 
@@ -86,7 +102,6 @@ const getInningsById = asyncHandler(async (req, res) => {
     data: formatInnings(innings),
   });
 });
-
 
 const setupInnings = asyncHandler(async (req, res) => {
   const { id } = req.params;
@@ -289,7 +304,6 @@ const setupInnings = asyncHandler(async (req, res) => {
   });
 });
 
-
 const selectBowler = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { bowler } = req.body || {};
@@ -473,7 +487,6 @@ const selectBowler = asyncHandler(async (req, res) => {
   });
 });
 
-
 const selectNextBatsman = asyncHandler(async (req, res) => {
   const { id } = req.params;
   const { player } = req.body || {};
@@ -652,8 +665,6 @@ const selectNextBatsman = asyncHandler(async (req, res) => {
     data: updatedInnings,
   });
 });
-
-
 
 const completeInnings = asyncHandler(async (req, res) => {
   const { id } = req.params;

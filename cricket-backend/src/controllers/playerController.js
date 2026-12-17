@@ -1,6 +1,7 @@
 const Player = require("../models/Player");
 const Team = require("../models/Team");
 const asyncHandler = require("../utils/asyncHandler");
+const Match = require("../models/Match");
 
 const createPlayer = asyncHandler(async (req, res) => {
   const { name, role, team } = req.body;
@@ -105,7 +106,9 @@ const updatePlayer = asyncHandler(async (req, res) => {
   });
 });
 
+
 const deletePlayer = asyncHandler(async (req, res) => {
+
   const { id } = req.params;
 
   const player = await Player.findById(id);
@@ -113,7 +116,26 @@ const deletePlayer = asyncHandler(async (req, res) => {
   if (!player || player.isDeleted) {
     return res.status(404).json({
       success: false,
-      message: "Player not found",
+      message: "Player not found"
+    });
+  }
+
+  // Prevent deletion of registered match participants
+
+  const existingMatch = await Match.exists({
+    isDeleted: false,
+
+    $or: [
+      { teamAPlayers: id },
+      { teamBPlayers: id }
+    ]
+  });
+
+  if (existingMatch) {
+    return res.status(409).json({
+      success: false,
+      message:
+        "Player cannot be deleted because they are part of a match lineup"
     });
   }
 
@@ -123,9 +145,10 @@ const deletePlayer = asyncHandler(async (req, res) => {
 
   return res.status(200).json({
     success: true,
-    message: "Player deleted successfully",
+    message: "Player deleted successfully"
   });
 });
+
 
 module.exports = {
   createPlayer,

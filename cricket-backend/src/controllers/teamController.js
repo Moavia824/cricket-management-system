@@ -1,6 +1,8 @@
 const Team = require("../models/Team");
 const Tournament = require("../models/Tournament");
 const asyncHandler = require("../utils/asyncHandler");
+const Player = require("../models/Player");
+const Match = require("../models/Match");
 
 const createTeam = asyncHandler(async (req, res) => {
   const { name, shortName, tournament } = req.body;
@@ -91,7 +93,9 @@ const updateTeam = asyncHandler(async (req, res) => {
   });
 });
 
+
 const deleteTeam = asyncHandler(async (req, res) => {
+
   const { id } = req.params;
 
   const team = await Team.findById(id);
@@ -99,7 +103,34 @@ const deleteTeam = asyncHandler(async (req, res) => {
   if (!team || team.isDeleted) {
     return res.status(404).json({
       success: false,
-      message: "Team not found",
+      message: "Team not found"
+    });
+  }
+
+  // Check players and match references
+
+  const [existingPlayer, existingMatch] =
+    await Promise.all([
+
+      Player.exists({
+        team: id,
+        isDeleted: false
+      }),
+
+      Match.exists({
+        isDeleted: false,
+        $or: [
+          { teamA: id },
+          { teamB: id }
+        ]
+      })
+    ]);
+
+  if (existingPlayer || existingMatch) {
+    return res.status(409).json({
+      success: false,
+      message:
+        "Team cannot be deleted while associated players or matches exist"
     });
   }
 
@@ -109,9 +140,10 @@ const deleteTeam = asyncHandler(async (req, res) => {
 
   return res.status(200).json({
     success: true,
-    message: "Team deleted successfully",
+    message: "Team deleted successfully"
   });
 });
+
 
 module.exports = {
   createTeam,
