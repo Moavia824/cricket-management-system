@@ -1,0 +1,115 @@
+.tournament-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.tournament-detail-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.tournament-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.tournament-overview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.tournament-overview-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tournament-overview-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  background: #dbeafe;
+  color: var(--color-primary);
+  border-radius: var(--radius-lg);
+}
+
+.tournament-overview h1 {
+  font-size: clamp(24px, 4vw, 32px);
+}
+
+.tournament-overview p {
+  color: var(--color-text-muted);
+}
+
+.tournament-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.tournament-section h2 {
+  font-size: 20px;
+}
+
+.tournament-overview-stats {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+
+  gap: var(--space-md);
+}
+
+.overview-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+  text-align: center;
+}
+
+.overview-stat strong {
+  color: var(--color-primary);
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.overview-stat span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.tournament-details-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+
+  gap: var(--space-md);
+}
+
+.tournament-team-card {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.tournament-team-card h3 {
+  font-size: 16px;
+}
+
+.tournament-team-card p {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}

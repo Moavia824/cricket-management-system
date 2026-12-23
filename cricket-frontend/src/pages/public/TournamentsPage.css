@@ -1,0 +1,74 @@
+.tournaments-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.tournaments-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.tournaments-filters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.tournament-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  padding: 12px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  color: var(--color-text-muted);
+}
+
+.tournament-search input {
+  width: 100%;
+  min-width: 0;
+
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.tournament-search:focus-within {
+  outline: 2px solid var(--color-primary);
+}
+
+.tournament-search input:focus {
+  outline: none;
+}
+
+.tournament-status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.tournaments-count {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.tournaments-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+
+  gap: var(--space-md);
+}
+
+.tournament-reset {
+  display: flex;
+  justify-content: center;
+}

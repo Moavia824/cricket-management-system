@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { Trophy, Users, CalendarDays } from 'lucide-react';
 
 import Card from '../common/Card';
@@ -11,6 +12,10 @@ import './TournamentCard.css';
 
 function TournamentCard({ tournament }) {
   const { matches } = tournament;
+
+  const hasStats =
+    matches != null &&
+    Number.isInteger(tournament.teamsCount);
 
   return (
     <Card className="tournament-card">
@@ -42,33 +47,45 @@ function TournamentCard({ tournament }) {
         </span>
       </div>
 
-      <div className="tournament-stats">
-        <div className="tournament-stat">
-          <Users size={18} aria-hidden="true" />
+      {hasStats && (
+        <>
+          <div className="tournament-stats">
+            <div className="tournament-stat">
+              <Users size={18} aria-hidden="true" />
 
-          <strong>{tournament.teamsCount}</strong>
-          <span>Teams</span>
-        </div>
+              <strong>{tournament.teamsCount}</strong>
+              <span>Teams</span>
+            </div>
 
-        <div className="tournament-stat">
-          <strong>{matches.total}</strong>
-          <span>Matches</span>
-        </div>
+            <div className="tournament-stat">
+              <strong>{matches.total}</strong>
+              <span>Matches</span>
+            </div>
 
-        <div className="tournament-stat">
-          <strong>{matches.completed}</strong>
-          <span>Completed</span>
-        </div>
-      </div>
+            <div className="tournament-stat">
+              <strong>{matches.completed}</strong>
+              <span>Completed</span>
+            </div>
+          </div>
 
-      <div className="tournament-card-footer">
-        <span>Live: {matches.live}</span>
-        <span>Scheduled: {matches.scheduled}</span>
+          <div className="tournament-card-footer">
+            <span>Live: {matches.live}</span>
+            <span>Scheduled: {matches.scheduled}</span>
 
-        {matches.abandoned > 0 && (
-          <span>Abandoned: {matches.abandoned}</span>
-        )}
-      </div>
+            {matches.abandoned > 0 && (
+              <span>Abandoned: {matches.abandoned}</span>
+            )}
+          </div>
+        </>
+      )}
+
+      <Link
+        to={`/tournaments/${tournament._id}`}
+        className="tournament-details-link btn btn--secondary"
+        aria-label={`View details for ${tournament.name}`}
+      >
+        View Details
+      </Link>
     </Card>
   );
 }

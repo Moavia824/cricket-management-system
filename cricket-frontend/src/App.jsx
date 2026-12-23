@@ -1,34 +1,32 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from "react-router-dom";
 
-import PublicLayout from './layouts/PublicLayout';
-import AdminLayout from './layouts/AdminLayout';
-import ScorerLayout from './layouts/ScorerLayout';
+import PublicLayout from "./layouts/PublicLayout";
+import AdminLayout from "./layouts/AdminLayout";
+import ScorerLayout from "./layouts/ScorerLayout";
 
-import HomePage from './pages/public/HomePage';
-import MatchesPage from './pages/public/MatchesPage';
-import TournamentsPage from './pages/public/TournamentsPage';
-
-import PlaceholderPage from './pages/PlaceholderPage';
-import NotFoundPage from './pages/NotFoundPage';
+import HomePage from "./pages/public/HomePage";
+import MatchesPage from "./pages/public/MatchesPage";
+import TournamentsPage from "./pages/public/TournamentsPage";
+import TournamentDetailsPage from "./pages/public/TournamentDetailsPage";
+import PlaceholderPage from "./pages/PlaceholderPage";
+import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-
         {/* Public Routes */}
 
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
 
-          <Route
-            path="matches"
-            element={<MatchesPage />}
-          />
+          <Route path="matches" element={<MatchesPage />} />
+
+          <Route path="tournaments" element={<TournamentsPage />} />
 
           <Route
-            path="tournaments"
-            element={<TournamentsPage />}
+            path="tournaments/:tournamentId"
+            element={<TournamentDetailsPage />}
           />
 
           <Route path="*" element={<NotFoundPage />} />
@@ -37,10 +35,7 @@ function App() {
         {/* Admin Routes */}
 
         <Route path="admin" element={<AdminLayout />}>
-          <Route
-            index
-            element={<PlaceholderPage title="Admin Dashboard" />}
-          />
+          <Route index element={<PlaceholderPage title="Admin Dashboard" />} />
 
           <Route
             path="tournaments"
@@ -68,10 +63,7 @@ function App() {
         {/* Scorer Routes */}
 
         <Route path="scorer" element={<ScorerLayout />}>
-          <Route
-            index
-            element={<PlaceholderPage title="Scorer Dashboard" />}
-          />
+          <Route index element={<PlaceholderPage title="Scorer Dashboard" />} />
 
           <Route
             path="matches"
@@ -85,7 +77,6 @@ function App() {
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
-
       </Routes>
     </BrowserRouter>
   );
