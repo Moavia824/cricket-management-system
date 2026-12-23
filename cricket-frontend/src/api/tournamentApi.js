@@ -84,3 +84,39 @@ export const getTournamentPointsTable = async (
 
   return response.data.data;
 };
+
+export const getTournamentLeaderboards = async (
+  tournamentId,
+  { signal, limit = 10 } = {}
+) => {
+  const response = await axiosClient.get(
+    `/tournaments/${tournamentId}/leaderboards`,
+    {
+      signal,
+      params: { limit },
+    }
+  );
+
+  const data = response.data?.data;
+
+  if (
+    response.data?.success !== true ||
+    !Array.isArray(data?.mostRuns) ||
+    !Array.isArray(data?.mostWickets) ||
+    !Array.isArray(data?.bestStrikeRate) ||
+    !Array.isArray(data?.bestEconomy) ||
+    !Number.isInteger(
+      data?.qualificationCriteria?.minimumBattingBalls
+    ) ||
+    !Number.isInteger(
+      data?.qualificationCriteria?.minimumBowlingBalls
+    )
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Invalid tournament leaderboards response'
+    );
+  }
+
+  return data;
+};
