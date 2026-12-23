@@ -1,5 +1,12 @@
 import { useState } from 'react';
+
 import { getDashboard } from './api/dashboardApi';
+import Button from './components/common/Button';
+import Card from './components/common/Card';
+import StatusBadge from './components/common/StatusBadge';
+import Loader from './components/common/Loader';
+import EmptyState from './components/common/EmptyState';
+import ErrorState from './components/common/ErrorState';
 
 function App() {
   const [dashboard, setDashboard] = useState(null);
@@ -15,42 +22,62 @@ function App() {
       const data = await getDashboard();
       setDashboard(data);
     } catch (err) {
-      setError(
-        err.response?.data?.message ||
-        err.message ||
-        'Unable to connect to backend'
-      );
+      const status = err.response?.status;
+
+      if (!err.response || status >= 500) {
+        setError('Unable to connect to the server. Please try again.');
+      } else {
+        setError(
+          err.response?.data?.message ||
+          'Unable to retrieve dashboard data.'
+        );
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main style={{ padding: '24px' }}>
+    <main className="container" style={{ paddingBlock: '24px' }}>
       <h1>Cricket Management System</h1>
 
-      <button
-        onClick={testConnection}
-        disabled={loading}
-      >
+      <br />
+
+      <Button onClick={testConnection} disabled={loading}>
         {loading ? 'Connecting...' : 'Test API Connection'}
-      </button>
+      </Button>
+
+      {loading && (
+        <Loader message="Fetching dashboard data..." />
+      )}
 
       {error && (
-        <p style={{ color: 'red' }}>
-          {error}
-        </p>
+        <ErrorState
+          message={error}
+          onRetry={testConnection}
+        />
       )}
 
       {dashboard && (
         <>
-          <p style={{ color: 'green' }}>
-            Backend connected successfully!
-          </p>
+          <br />
 
-          <pre>
-            {JSON.stringify(dashboard, null, 2)}
-          </pre>
+          <StatusBadge status="CONNECTED" />
+
+          {dashboard.liveMatches?.length === 0 && (
+            <EmptyState
+              title="No live matches"
+              message="No cricket matches are currently in progress."
+            />
+          )}
+
+          <br />
+
+          <Card>
+            <pre style={{ overflowX: 'auto' }}>
+              {JSON.stringify(dashboard, null, 2)}
+            </pre>
+          </Card>
         </>
       )}
     </main>
