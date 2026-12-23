@@ -1,0 +1,133 @@
+.workspace-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.workspace-link {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  padding: 12px;
+  border-radius: var(--radius-md);
+
+  color: var(--color-text-muted);
+  font-size: 14px;
+  font-weight: 500;
+
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast);
+}
+
+.workspace-link:hover {
+  background: var(--color-background);
+  color: var(--color-primary);
+}
+
+.workspace-link--active {
+  background: #dbeafe;
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+/* Admin Layout */
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+}
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.back-link {
+  margin-top: auto;
+}
+
+.admin-main {
+  min-width: 0;
+  padding: var(--space-xl);
+}
+
+/* Scorer Layout */
+
+.scorer-layout {
+  min-height: 100vh;
+}
+
+.scorer-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.scorer-header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-md);
+
+  min-height: 72px;
+}
+
+.scorer-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.scorer-main {
+  padding-block: var(--space-xl);
+}
+
+/* Responsive Layout */
+
+@media (max-width: 768px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-sidebar {
+    gap: var(--space-md);
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .admin-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .admin-main {
+    padding: var(--space-md);
+  }
+
+  .scorer-header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-block: var(--space-md);
+  }
+
+  .scorer-nav {
+    flex-wrap: wrap;
+  }
+}

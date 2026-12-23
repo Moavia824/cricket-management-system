@@ -1,86 +1,93 @@
-import { useState } from 'react';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
-import { getDashboard } from './api/dashboardApi';
-import Button from './components/common/Button';
-import Card from './components/common/Card';
-import StatusBadge from './components/common/StatusBadge';
-import Loader from './components/common/Loader';
-import EmptyState from './components/common/EmptyState';
-import ErrorState from './components/common/ErrorState';
+import PublicLayout from './layouts/PublicLayout';
+import AdminLayout from './layouts/AdminLayout';
+import ScorerLayout from './layouts/ScorerLayout';
+
+import HomePage from './pages/public/HomePage';
+import MatchesPage from './pages/public/MatchesPage';
+import TournamentsPage from './pages/public/TournamentsPage';
+
+import PlaceholderPage from './pages/PlaceholderPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 function App() {
-  const [dashboard, setDashboard] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
-
-  const testConnection = async () => {
-    setLoading(true);
-    setError(null);
-    setDashboard(null);
-
-    try {
-      const data = await getDashboard();
-      setDashboard(data);
-    } catch (err) {
-      const status = err.response?.status;
-
-      if (!err.response || status >= 500) {
-        setError('Unable to connect to the server. Please try again.');
-      } else {
-        setError(
-          err.response?.data?.message ||
-          'Unable to retrieve dashboard data.'
-        );
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
-    <main className="container" style={{ paddingBlock: '24px' }}>
-      <h1>Cricket Management System</h1>
+    <BrowserRouter>
+      <Routes>
 
-      <br />
+        {/* Public Routes */}
 
-      <Button onClick={testConnection} disabled={loading}>
-        {loading ? 'Connecting...' : 'Test API Connection'}
-      </Button>
+        <Route element={<PublicLayout />}>
+          <Route index element={<HomePage />} />
 
-      {loading && (
-        <Loader message="Fetching dashboard data..." />
-      )}
+          <Route
+            path="matches"
+            element={<MatchesPage />}
+          />
 
-      {error && (
-        <ErrorState
-          message={error}
-          onRetry={testConnection}
-        />
-      )}
+          <Route
+            path="tournaments"
+            element={<TournamentsPage />}
+          />
 
-      {dashboard && (
-        <>
-          <br />
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
 
-          <StatusBadge status="CONNECTED" />
+        {/* Admin Routes */}
 
-          {dashboard.liveMatches?.length === 0 && (
-            <EmptyState
-              title="No live matches"
-              message="No cricket matches are currently in progress."
-            />
-          )}
+        <Route path="admin" element={<AdminLayout />}>
+          <Route
+            index
+            element={<PlaceholderPage title="Admin Dashboard" />}
+          />
 
-          <br />
+          <Route
+            path="tournaments"
+            element={<PlaceholderPage title="Manage Tournaments" />}
+          />
 
-          <Card>
-            <pre style={{ overflowX: 'auto' }}>
-              {JSON.stringify(dashboard, null, 2)}
-            </pre>
-          </Card>
-        </>
-      )}
-    </main>
+          <Route
+            path="teams"
+            element={<PlaceholderPage title="Manage Teams" />}
+          />
+
+          <Route
+            path="players"
+            element={<PlaceholderPage title="Manage Players" />}
+          />
+
+          <Route
+            path="matches"
+            element={<PlaceholderPage title="Manage Matches" />}
+          />
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+        {/* Scorer Routes */}
+
+        <Route path="scorer" element={<ScorerLayout />}>
+          <Route
+            index
+            element={<PlaceholderPage title="Scorer Dashboard" />}
+          />
+
+          <Route
+            path="matches"
+            element={<PlaceholderPage title="Select Match" />}
+          />
+
+          <Route
+            path="matches/:matchId"
+            element={<PlaceholderPage title="Live Scoring Console" />}
+          />
+
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+
+      </Routes>
+    </BrowserRouter>
   );
 }
 
