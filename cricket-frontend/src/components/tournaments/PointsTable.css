@@ -1,0 +1,126 @@
+.points-table-card {
+  overflow: hidden;
+}
+
+.points-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-md);
+}
+
+.points-table-scroll:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.points-table {
+  width: 100%;
+  min-width: 680px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.points-table thead {
+  background: var(--color-background);
+}
+
+.points-table th,
+.points-table td {
+  padding: 14px 12px;
+  text-align: center;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.points-table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.points-table tbody td {
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.points-table tbody tr:last-child td,
+.points-table tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.points-table tbody tr:hover {
+  background: var(--color-background);
+}
+
+.points-table th:nth-child(2) {
+  text-align: left;
+}
+
+.points-team-cell {
+  min-width: 180px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.points-team-link {
+  color: var(--color-text);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.points-team-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+.points-team-history {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-text-muted);
+}
+
+.points-table td.nrr-positive {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.points-table td.nrr-negative {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.points-table td.nrr-neutral {
+  color: var(--color-text-muted);
+}
+
+.points-table td.points-value {
+  font-weight: 700;
+}
+
+.points-table-legend {
+  display: grid;
+  gap: var(--space-sm);
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.points-table-legend p {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .points-table th,
+  .points-table td {
+    padding: 12px 10px;
+  }
+
+  .points-table-legend p {
+    font-size: 11px;
+  }
+}

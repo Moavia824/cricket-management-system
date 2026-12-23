@@ -1,6 +1,6 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Trophy, CalendarDays } from "lucide-react";
-
+import PointsTable from "../../components/tournaments/PointsTable";
 import useTournamentDetails from "../../hooks/useTournamentDetails";
 import TeamCard from "../../components/teams/TeamCard";
 import Card from "../../components/common/Card";
@@ -130,6 +130,7 @@ function TournamentOverview({ data }) {
           ))}
         </div>
       </section>
+      
 
       <section className="tournament-section">
         <h2>Registered Teams</h2>
@@ -147,6 +148,10 @@ function TournamentOverview({ data }) {
           </div>
         )}
       </section>
+      <PointsTable
+  key={tournament._id}
+  tournamentId={tournament._id}
+/>
 
       <MatchGroup title="Live Matches" matches={liveMatches} />
 

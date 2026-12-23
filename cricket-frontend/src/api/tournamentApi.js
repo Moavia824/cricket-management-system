@@ -62,3 +62,25 @@ export const getTournamentDetails = async (
     matches,
   };
 };
+
+export const getTournamentPointsTable = async (
+  tournamentId,
+  { signal } = {}
+) => {
+  const response = await axiosClient.get(
+    `/tournaments/${tournamentId}/points-table`,
+    { signal }
+  );
+
+  if (
+    response.data?.success !== true ||
+    !Array.isArray(response.data.data?.pointsTable)
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Invalid points table response'
+    );
+  }
+
+  return response.data.data;
+};
