@@ -1,0 +1,118 @@
+.player-profile-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.player-profile-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.player-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.player-profile-header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.player-profile-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.player-profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 88px;
+  height: 88px;
+
+  background: #dbeafe;
+  color: var(--color-primary);
+  border-radius: 50%;
+}
+
+.player-profile-information {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.player-profile-information h1 {
+  font-size: clamp(24px, 4vw, 32px);
+  overflow-wrap: anywhere;
+}
+
+.player-profile-link-text {
+  color: var(--color-primary);
+  font-size: 14px;
+}
+
+.player-profile-link-text:hover {
+  text-decoration: underline;
+}
+
+.player-stats-note {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.player-profile-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.player-profile-section h2 {
+  font-size: 20px;
+}
+
+.player-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.player-statistics-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fill, minmax(min(100%, 160px), 1fr));
+
+  gap: var(--space-md);
+}
+
+@media (max-width: 480px) {
+  .player-profile-avatar {
+    width: 64px;
+    height: 64px;
+  }
+
+  .player-profile-identity {
+    gap: var(--space-md);
+  }
+
+  .player-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .player-statistics-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

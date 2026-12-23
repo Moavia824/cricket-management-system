@@ -37,3 +37,62 @@ export const getPlayerById = async (
 
   return response.data.data;
 };
+
+export const getPlayerBattingStats = async (
+  playerId,
+  { signal } = {}
+) => {
+  const response = await axiosClient.get(
+    `/players/${playerId}/batting-stats`,
+    { signal }
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?.batting
+  ) {
+    throw new Error(
+      response.data?.message || 'Invalid batting statistics response'
+    );
+  }
+
+  return response.data.data.batting;
+};
+
+export const getPlayerBowlingStats = async (
+  playerId,
+  { signal } = {}
+) => {
+  const response = await axiosClient.get(
+    `/players/${playerId}/bowling-stats`,
+    { signal }
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?.bowling
+  ) {
+    throw new Error(
+      response.data?.message || 'Invalid bowling statistics response'
+    );
+  }
+
+  return response.data.data.bowling;
+};
+
+export const getPlayerProfile = async (
+  playerId,
+  { signal } = {}
+) => {
+  const [player, batting, bowling] = await Promise.all([
+    getPlayerById(playerId, { signal }),
+    getPlayerBattingStats(playerId, { signal }),
+    getPlayerBowlingStats(playerId, { signal }),
+  ]);
+
+  return {
+    player,
+    batting,
+    bowling,
+  };
+};

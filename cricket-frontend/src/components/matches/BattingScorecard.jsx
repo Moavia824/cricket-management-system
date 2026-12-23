@@ -1,12 +1,10 @@
-import Card from '../common/Card';
-import EmptyState from '../common/EmptyState';
+import Card from "../common/Card";
+import EmptyState from "../common/EmptyState";
+import { Link } from "react-router-dom";
 
-import {
-  formatDismissal,
-  formatRate,
-} from '../../utils/cricketFormatters';
+import { formatDismissal, formatRate } from "../../utils/cricketFormatters";
 
-import './Scorecard.css';
+import "./Scorecard.css";
 
 function BattingScorecard({ batting }) {
   return (
@@ -41,18 +39,19 @@ function BattingScorecard({ batting }) {
               {batting.map((player) => (
                 <tr key={player.playerId}>
                   <th scope="row">
-                    <span className="scorecard-player">
+                    <Link
+                      to={`/players/${player.playerId}`}
+                      className="scorecard-player scorecard-player-link"
+                    >
                       {player.name}
-                    </span>
+                    </Link>
 
                     <span className="dismissal-text">
                       {formatDismissal(player)}
                     </span>
                   </th>
 
-                  <td className="highlight-stat">
-                    {player.runs}
-                  </td>
+                  <td className="highlight-stat">{player.runs}</td>
 
                   <td>{player.balls}</td>
                   <td>{player.fours}</td>

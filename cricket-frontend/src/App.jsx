@@ -5,7 +5,8 @@ import AdminLayout from "./layouts/AdminLayout";
 import ScorerLayout from "./layouts/ScorerLayout";
 import TeamsPage from "./pages/public/TeamsPage";
 import TeamDetailsPage from "./pages/public/TeamDetailsPage";
-import PlayersPage from './pages/public/PlayersPage';
+import PlayersPage from "./pages/public/PlayersPage";
+import PlayerDetailsPage from "./pages/public/PlayerDetailsPage";
 import HomePage from "./pages/public/HomePage";
 import MatchesPage from "./pages/public/MatchesPage";
 import MatchDetailsPage from "./pages/public/MatchDetailsPage";
@@ -38,15 +39,9 @@ function App() {
 
           <Route path="teams/:teamId" element={<TeamDetailsPage />} />
 
-          <Route
-  path="players"
-  element={<PlayersPage />}
-/>
+          <Route path="players" element={<PlayersPage />} />
 
-          <Route
-            path="players/:playerId"
-            element={<PlaceholderPage title="Player Profile" />}
-          />
+          <Route path="players/:playerId" element={<PlayerDetailsPage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>

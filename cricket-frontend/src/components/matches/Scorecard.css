@@ -357,3 +357,8 @@
     gap: var(--space-sm);
   }
 }
+
+.scorecard-player-link:hover {
+  color: var(--color-primary);
+  text-decoration: underline;
+}

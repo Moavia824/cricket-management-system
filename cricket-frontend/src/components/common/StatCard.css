@@ -1,0 +1,27 @@
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-sm);
+
+  min-width: 0;
+  text-align: center;
+}
+
+.stat-card-value {
+  font-size: clamp(20px, 3vw, 30px);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+
+  overflow-wrap: anywhere;
+}
+
+.stat-card-value--highlight {
+  color: var(--color-primary);
+}
+
+.stat-card-label {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
