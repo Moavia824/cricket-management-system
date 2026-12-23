@@ -1,0 +1,42 @@
+import axiosClient from './axiosClient';
+
+const normalizeMatch = (match) => {
+  const result = match.result;
+
+  if (!result?.winnerTeam) {
+    return match;
+  }
+
+  const winnerId =
+    result.winnerTeam?._id || result.winnerTeam;
+
+  const winnerTeam = [match.teamA, match.teamB].find(
+    (team) => team && String(team._id) === String(winnerId)
+  );
+
+  return {
+    ...match,
+
+    result: {
+      ...result,
+      winnerTeam: winnerTeam || null,
+    },
+  };
+};
+
+export const getMatches = async ({ signal } = {}) => {
+  const response = await axiosClient.get('/matches', {
+    signal,
+  });
+
+  if (
+    response.data?.success !== true ||
+    !Array.isArray(response.data.data)
+  ) {
+    throw new Error(
+      response.data?.message || 'Invalid matches response'
+    );
+  }
+
+  return response.data.data.map(normalizeMatch);
+};
