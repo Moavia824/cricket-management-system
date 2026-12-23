@@ -1,0 +1,61 @@
+.match-details-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xl);
+}
+
+.match-details-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.match-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.innings-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.innings-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+
+  gap: var(--space-md);
+}
+
+.innings-summary-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.innings-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.innings-score {
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+}
+
+.innings-summary-card p {
+  font-size: 14px;
+  color: var(--color-text-muted);
+}

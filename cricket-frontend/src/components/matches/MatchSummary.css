@@ -1,0 +1,121 @@
+.match-summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.match-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.summary-tournament-link {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.summary-tournament-link:hover {
+  text-decoration: underline;
+}
+
+.match-summary-date {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.match-summary-teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-md);
+
+  padding-block: var(--space-lg);
+}
+
+.summary-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+
+  text-align: center;
+}
+
+.summary-team-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  background: #dbeafe;
+  color: var(--color-primary);
+  border-radius: var(--radius-lg);
+
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.summary-team h3 {
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+
+.summary-team-score {
+  font-size: clamp(24px, 5vw, 40px);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary-overs {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.summary-versus {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.match-summary-footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+
+  text-align: center;
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.summary-result {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+.summary-live {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .match-summary-teams {
+    gap: var(--space-sm);
+  }
+
+  .summary-team-avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .summary-team h3 {
+    font-size: 14px;
+  }
+}

@@ -6,6 +6,7 @@ import ScorerLayout from "./layouts/ScorerLayout";
 
 import HomePage from "./pages/public/HomePage";
 import MatchesPage from "./pages/public/MatchesPage";
+import MatchDetailsPage from "./pages/public/MatchDetailsPage";
 import TournamentsPage from "./pages/public/TournamentsPage";
 import TournamentDetailsPage from "./pages/public/TournamentDetailsPage";
 import PlaceholderPage from "./pages/PlaceholderPage";
@@ -21,6 +22,8 @@ function App() {
           <Route index element={<HomePage />} />
 
           <Route path="matches" element={<MatchesPage />} />
+
+          <Route path="matches/:matchId" element={<MatchDetailsPage />} />
 
           <Route path="tournaments" element={<TournamentsPage />} />
 

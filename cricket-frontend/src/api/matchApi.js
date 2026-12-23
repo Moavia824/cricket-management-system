@@ -40,3 +40,27 @@ export const getMatches = async ({ signal } = {}) => {
 
   return response.data.data.map(normalizeMatch);
 };
+
+export const getMatchScorecard = async (
+  matchId,
+  { signal } = {}
+) => {
+  const response = await axiosClient.get(
+    `/matches/${matchId}/scorecard`,
+    { signal }
+  );
+
+  const data = response.data?.data;
+
+  if (
+    response.data?.success !== true ||
+    !data?.match?._id ||
+    !Array.isArray(data?.innings)
+  ) {
+    throw new Error(
+      response.data?.message || 'Invalid scorecard response'
+    );
+  }
+
+  return data;
+};

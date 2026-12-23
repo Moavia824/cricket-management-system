@@ -64,3 +64,46 @@ export const formatTournamentDate = (value) => {
     timeZone: 'UTC',
   }).format(date);
 };
+
+export const formatRate = (value) => {
+  if (typeof value !== 'number' || !Number.isFinite(value)) {
+    return '—';
+  }
+
+  return value.toFixed(2);
+};
+
+export const formatDismissal = (player) => {
+  if (!player.isOut) {
+    return 'Not out';
+  }
+
+  const dismissal = player.dismissal;
+
+  if (!dismissal) {
+    return 'Out';
+  }
+
+  const bowler = dismissal.bowler || 'Unknown bowler';
+  const fielder = dismissal.fielder || 'Unknown fielder';
+
+  switch (dismissal.kind) {
+    case 'BOWLED':
+      return `b ${bowler}`;
+
+    case 'CAUGHT':
+      return `c ${fielder} b ${bowler}`;
+
+    case 'LBW':
+      return `lbw b ${bowler}`;
+
+    case 'STUMPED':
+      return `st ${fielder} b ${bowler}`;
+
+    case 'HIT_WICKET':
+      return `hit wicket b ${bowler}`;
+
+    default:
+      return 'Out';
+  }
+};

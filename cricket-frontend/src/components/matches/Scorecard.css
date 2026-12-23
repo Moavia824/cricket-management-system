@@ -1,0 +1,359 @@
+.innings-scorecard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.innings-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.innings-switcher .btn {
+  flex: 1;
+  min-width: 120px;
+}
+
+.selected-innings-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+
+  padding: var(--space-md);
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.selected-innings-header strong {
+  display: block;
+  font-size: 28px;
+  font-variant-numeric: tabular-nums;
+}
+
+.selected-innings-header p {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.scorecard-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.scorecard-panel h3 {
+  font-size: 18px;
+}
+
+.scorecard-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.scorecard-table {
+  width: 100%;
+  min-width: 520px;
+
+  border-collapse: collapse;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scorecard-table thead {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+}
+
+.scorecard-table th,
+.scorecard-table td {
+  padding: 12px;
+  text-align: right;
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.scorecard-table th:first-child,
+.scorecard-table td:first-child {
+  text-align: left;
+}
+
+.scorecard-table tbody th {
+  font-weight: 400;
+}
+
+.scorecard-table tbody tr:last-child th,
+.scorecard-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.scorecard-table tbody tr:hover {
+  background: var(--color-background);
+}
+
+.scorecard-player {
+  display: block;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.dismissal-text {
+  display: block;
+  margin-top: var(--space-xs);
+
+  font-size: 12px;
+  color: var(--color-text-muted);
+  white-space: normal;
+}
+
+.highlight-stat {
+  color: var(--color-text);
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .scorecard-panel {
+    padding: var(--space-md);
+  }
+
+  .scorecard-table th,
+  .scorecard-table td {
+    padding: 10px;
+  }
+}
+
+/* Extras */
+
+.extras-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.extras-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-xs);
+
+  padding: var(--space-md);
+  background: var(--color-background);
+  border-radius: var(--radius-md);
+
+  text-align: center;
+}
+
+.extras-item strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.extras-item span,
+.scorecard-muted {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+/* Did Not Bat */
+
+.did-not-bat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.player-name-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.player-name-chip {
+  padding: 6px 12px;
+  background: var(--color-background);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+}
+
+/* Fall of Wickets */
+
+.wicket-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.wicket-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+
+  padding-block: var(--space-md);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.wicket-item:last-child {
+  border-bottom: none;
+}
+
+.wicket-score {
+  min-width: 64px;
+  padding: var(--space-sm);
+
+  background: #fee2e2;
+  color: #b91c1c;
+  border-radius: var(--radius-sm);
+
+  text-align: center;
+  font-weight: 700;
+}
+
+.wicket-details {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.wicket-details strong {
+  overflow-wrap: anywhere;
+}
+
+.wicket-details span,
+.wicket-overs {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.wicket-overs {
+  flex-shrink: 0;
+}
+
+/* Partnerships */
+
+.partnership-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.partnership-item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+
+  padding-block: var(--space-lg);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.partnership-item:last-child {
+  border-bottom: none;
+}
+
+.partnership-header,
+.partnership-total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.partnership-status {
+  padding: 4px 10px;
+
+  background: #f1f5f9;
+  color: #475569;
+  border-radius: 999px;
+
+  font-size: 12px;
+}
+
+.partnership-status--unbroken {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.partnership-total strong {
+  font-size: 26px;
+}
+
+.partnership-total span {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.partnership-bar {
+  display: flex;
+  width: 100%;
+  height: 10px;
+
+  background: var(--color-border);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.contribution-primary {
+  background: var(--color-primary);
+}
+
+.contribution-secondary {
+  background: var(--color-success);
+}
+
+.contribution-extras {
+  background: #94a3b8;
+}
+
+.partnership-contributions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.contribution-player {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.contribution-dot {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+
+  margin-top: 5px;
+  border-radius: 50%;
+}
+
+.contribution-player span {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.contribution-player strong {
+  display: block;
+  font-size: 16px;
+}
+
+@media (max-width: 480px) {
+  .extras-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .partnership-contributions {
+    grid-template-columns: 1fr;
+  }
+
+  .wicket-item {
+    gap: var(--space-sm);
+  }
+}

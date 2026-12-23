@@ -1,25 +1,22 @@
-import Card from '../common/Card';
-import StatusBadge from '../common/StatusBadge';
+import Card from "../common/Card";
+import StatusBadge from "../common/StatusBadge";
+import { Link } from "react-router-dom";
 
 import {
   formatScore,
   formatMatchDate,
   formatMatchResult,
-} from '../../utils/cricketFormatters';
+} from "../../utils/cricketFormatters";
 
-import './MatchCard.css';
+import "./MatchCard.css";
 
 function TeamRow({ team, innings, scheduled, showScores }) {
   return (
     <div className="match-team">
       <div className="team-identity">
-        <div className="team-avatar">
-          {team?.shortName || '—'}
-        </div>
+        <div className="team-avatar">{team?.shortName || "—"}</div>
 
-        <span className="team-name">
-          {team?.name || 'Unknown team'}
-        </span>
+        <span className="team-name">{team?.name || "Unknown team"}</span>
       </div>
 
       {showScores && (
@@ -31,9 +28,7 @@ function TeamRow({ team, innings, scheduled, showScores }) {
               {innings.overs} / {innings.oversLimit} overs
             </span>
           ) : (
-            <span>
-              {scheduled ? 'Not started' : 'Yet to bat'}
-            </span>
+            <span>{scheduled ? "Not started" : "Yet to bat"}</span>
           )}
         </div>
       )}
@@ -49,28 +44,28 @@ function MatchCard({ match, showScores = true }) {
       ? innings.find((item) => item.battingTeam?._id === team._id)
       : undefined;
 
-  const isScheduled = match.status === 'SCHEDULED';
-  const isCompleted = match.status === 'COMPLETED';
-  const isAbandoned = match.status === 'ABANDONED';
+  const isScheduled = match.status === "SCHEDULED";
+  const isCompleted = match.status === "COMPLETED";
+  const isAbandoned = match.status === "ABANDONED";
 
   const currentChase = innings.find(
     (item) =>
       item.inningsNumber === 2 &&
-      item.status === 'IN_PROGRESS' &&
-      item.target !== null
+      item.status === "IN_PROGRESS" &&
+      item.target !== null,
   );
 
   const tournamentLabel = [
-    match.tournament?.name || 'Tournament',
+    match.tournament?.name || "Tournament",
     match.tournament?.format,
-  ].filter(Boolean).join(' · ');
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <Card className="match-card">
       <div className="match-card-header">
-        <span className="match-tournament">
-          {tournamentLabel}
-        </span>
+        <span className="match-tournament">{tournamentLabel}</span>
 
         <StatusBadge status={match.status} />
       </div>
@@ -95,24 +90,26 @@ function MatchCard({ match, showScores = true }) {
         )}
 
         {isCompleted ? (
-          <p className="match-result">
-            {formatMatchResult(match.result)}
-          </p>
+          <p className="match-result">{formatMatchResult(match.result)}</p>
         ) : isAbandoned ? (
-          <p>
-            {match.abandonReason || 'Match abandoned'}
-          </p>
+          <p>{match.abandonReason || "Match abandoned"}</p>
         ) : isScheduled ? (
           <p>{formatMatchDate(match.matchDate)}</p>
         ) : currentChase ? (
           <p>
-            {currentChase.runsNeeded} runs needed from{' '}
+            {currentChase.runsNeeded} runs needed from{" "}
             {currentChase.remainingBalls} balls
           </p>
         ) : (
           <p>Match in progress</p>
         )}
       </div>
+      <Link
+        to={`/matches/${match._id}`}
+        className="match-details-link btn btn--secondary"
+      >
+        {isScheduled ? "Match Details" : "View Scorecard"}
+      </Link>
     </Card>
   );
 }
