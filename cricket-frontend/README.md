@@ -1,16 +1,109 @@
-# React + Vite
+# Cricket Management System — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A React-based frontend for managing and exploring cricket
+tournaments, matches, teams, players and performance analytics.
 
-Currently, two official plugins are available:
+## Technology Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React.js
+- Vite
+- React Router
+- Axios
+- Lucide React
+- CSS
+- ESLint
 
-## React Compiler
+## Public Website Features
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- Cricket dashboard
+- Live, upcoming and completed matches
+- Match search and tournament filters
+- Tournament directory and details
+- Match Centre with detailed scorecards
+- Batting and bowling scorecards
+- Fall of wickets and partnership analytics
+- Team profiles
+- Searchable player directory
+- Player performance statistics
+- Tournament points table
+- Net Run Rate standings
+- Tournament leaderboards
 
-## Expanding the ESLint configuration
+## Frontend Architecture
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```text
+src/
+├── api/
+├── components/
+├── hooks/
+├── layouts/
+├── pages/
+├── styles/
+└── utils/
+```
+
+## Getting Started
+
+Install dependencies:
+
+```bash
+npm ci
+```
+
+Create the environment file:
+
+```bash
+cp .env.example .env
+```
+
+Start the backend server on port 8000.
+
+Start the frontend:
+
+```bash
+npm run dev
+```
+
+Frontend URL:
+
+http://localhost:5173
+
+## Environment Variables
+
+```env
+VITE_API_BASE_URL=/api
+```
+
+The Vite development proxy forwards API requests to:
+
+http://localhost:8000
+
+## Code Quality
+
+```bash
+npm run lint
+```
+
+## Production Build
+
+```bash
+npm run build
+```
+
+Build output is generated inside the `dist` directory.
+
+Preview the production build:
+
+```bash
+npm run preview
+```
+
+Production hosting must provide SPA route fallback and
+appropriate backend API routing.
+
+## Development Status
+
+- Public website: Implemented
+- Admin management panel: Pending
+- Live scorer console: Pending
+- Production deployment: Pending
