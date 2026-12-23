@@ -1,7 +1,9 @@
 import axiosClient from './axiosClient';
 
-export const getDashboard = async () => {
-  const response = await axiosClient.get('/dashboard');
+export const getDashboard = async ({ signal } = {}) => {
+  const response = await axiosClient.get('/dashboard', {
+    signal,
+  });
 
   if (response.data?.success !== true) {
     throw new Error(
@@ -9,5 +11,22 @@ export const getDashboard = async () => {
     );
   }
 
-  return response.data.data;
+  const data = response.data.data;
+
+  const requiredFields = [
+    'liveMatches',
+    'upcomingMatches',
+    'recentResults',
+    'activeTournaments',
+  ];
+
+  const isValid = requiredFields.every(
+    (field) => Array.isArray(data?.[field])
+  );
+
+  if (!isValid) {
+    throw new Error('Invalid dashboard data structure');
+  }
+
+  return data;
 };

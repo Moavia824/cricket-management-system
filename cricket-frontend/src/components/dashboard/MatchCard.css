@@ -1,0 +1,87 @@
+.match-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.match-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+.match-tournament {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.match-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.team-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.team-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  background: #dbeafe;
+  color: var(--color-primary);
+  border-radius: var(--radius-md);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.team-name {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.team-score {
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.team-score strong {
+  display: block;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.team-score span {
+  display: block;
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.match-card-footer {
+  margin-top: auto;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.match-result {
+  color: var(--color-success);
+  font-weight: 600;
+}

@@ -1,86 +1,94 @@
-import { useState } from 'react';
+import useDashboard from "../../hooks/useDashboard";
 
-import { getDashboard } from '../../api/dashboardApi';
-import Button from '../../components/common/Button';
-import Card from '../../components/common/Card';
-import StatusBadge from '../../components/common/StatusBadge';
-import Loader from '../../components/common/Loader';
-import EmptyState from '../../components/common/EmptyState';
-import ErrorState from '../../components/common/ErrorState';
+import Button from "../../components/common/Button";
+import EmptyState from "../../components/common/EmptyState";
+import Loader from "../../components/common/Loader";
+import ErrorState from "../../components/common/ErrorState";
+import TournamentCard from "../../components/dashboard/TournamentCard";
 
-function HomePage() {
-  const [dashboard, setDashboard] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState(null);
+import MatchCard from "../../components/dashboard/MatchCard";
 
-  const testConnection = async () => {
-    setLoading(true);
-    setError(null);
-    setDashboard(null);
+import "./HomePage.css";
 
-    try {
-      const data = await getDashboard();
-      setDashboard(data);
-    } catch (err) {
-      const status = err.response?.status;
-
-      if (!err.response || status >= 500) {
-        setError('Unable to connect to the server. Please try again.');
-      } else {
-        setError(
-          err.response?.data?.message ||
-          'Unable to retrieve dashboard data.'
-        );
-      }
-    } finally {
-      setLoading(false);
-    }
-  };
-
+function MatchSection({ title, matches, emptyMessage }) {
   return (
-    <section className="container" style={{ paddingBlock: '24px' }}>
-      <h1>Cricket Management System</h1>
+    <section className="dashboard-section">
+      <h2>{title}</h2>
 
-      <br />
-
-      <Button onClick={testConnection} disabled={loading}>
-        {loading ? 'Connecting...' : 'Test API Connection'}
-      </Button>
-
-      {loading && (
-        <Loader message="Fetching dashboard data..." />
-      )}
-
-      {error && (
-        <ErrorState
-          message={error}
-          onRetry={testConnection}
+      {matches.length === 0 ? (
+        <EmptyState
+          title={emptyMessage}
+          message="Check back later for updates."
         />
-      )}
-
-      {dashboard && (
-        <>
-          <br />
-
-          <StatusBadge status="CONNECTED" />
-
-          {dashboard.liveMatches?.length === 0 && (
-            <EmptyState
-              title="No live matches"
-              message="No cricket matches are currently in progress."
-            />
-          )}
-
-          <br />
-
-          <Card>
-            <pre style={{ overflowX: 'auto' }}>
-              {JSON.stringify(dashboard, null, 2)}
-            </pre>
-          </Card>
-        </>
+      ) : (
+        <div className="dashboard-grid">
+          {matches.map((match) => (
+            <MatchCard key={match._id} match={match} />
+          ))}
+        </div>
       )}
     </section>
+  );
+}
+
+function HomePage() {
+  const { dashboard, loading, error, refresh } = useDashboard();
+
+  return (
+    <div className="public-dashboard">
+      <header className="dashboard-heading">
+        <h1>Cricket Dashboard</h1>
+
+        <Button variant="secondary" onClick={refresh} disabled={loading}>
+          Refresh
+        </Button>
+      </header>
+
+      {loading ? (
+        <Loader message="Fetching cricket dashboard..." />
+      ) : error ? (
+        <ErrorState message={error} onRetry={refresh} />
+      ) : dashboard ? (
+        <>
+          <MatchSection
+            title="Live Matches"
+            matches={dashboard.liveMatches}
+            emptyMessage="No live matches"
+          />
+
+          <MatchSection
+            title="Upcoming Matches"
+            matches={dashboard.upcomingMatches}
+            emptyMessage="No upcoming matches"
+          />
+
+          <MatchSection
+            title="Recent Results"
+            matches={dashboard.recentResults}
+            emptyMessage="No recent results"
+          />
+          <section className="dashboard-section">
+            <h2>Active Tournaments</h2>
+
+            {dashboard.activeTournaments.length === 0 ? (
+              <EmptyState
+                title="No active tournaments"
+                message="New tournaments will appear here."
+              />
+            ) : (
+              <div className="dashboard-grid">
+                {dashboard.activeTournaments.map((tournament) => (
+                  <TournamentCard
+                    key={tournament._id}
+                    tournament={tournament}
+                  />
+                ))}
+              </div>
+            )}
+          </section>
+        </>
+      ) : null}
+    </div>
   );
 }
 
