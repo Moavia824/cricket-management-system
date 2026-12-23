@@ -107,3 +107,14 @@ export const formatDismissal = (player) => {
       return 'Out';
   }
 };
+
+export const formatPlayerRole = (role) => {
+  const roleLabels = {
+    BATSMAN: 'Batsman',
+    BOWLER: 'Bowler',
+    ALL_ROUNDER: 'All-Rounder',
+    WICKET_KEEPER: 'Wicket Keeper',
+  };
+
+  return roleLabels[role] || 'Unknown Role';
+};

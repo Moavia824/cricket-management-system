@@ -1,0 +1,58 @@
+.player-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.player-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 56px;
+  height: 56px;
+
+  background: #dbeafe;
+  color: var(--color-primary);
+  border-radius: 50%;
+
+  margin-bottom: var(--space-sm);
+}
+
+.player-card-name {
+  font-size: 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.player-role {
+  padding: 4px 10px;
+
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  border-radius: 999px;
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.player-team-link {
+  color: var(--color-primary);
+  font-size: 13px;
+}
+
+.player-team-link:hover {
+  text-decoration: underline;
+}
+
+.player-profile-link {
+  width: 100%;
+  margin-top: auto;
+}
+
+.player-tournament-name {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}

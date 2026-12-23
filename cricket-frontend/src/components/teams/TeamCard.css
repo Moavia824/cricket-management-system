@@ -1,0 +1,60 @@
+.team-directory-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.team-directory-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 64px;
+  height: 64px;
+
+  background: #dbeafe;
+  color: var(--color-primary);
+  border-radius: var(--radius-lg);
+
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.team-directory-name {
+  font-size: 18px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.team-directory-short-name {
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.team-directory-tournament {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  font-size: 14px;
+  color: var(--color-text-muted);
+}
+
+.team-directory-tournament svg {
+  flex-shrink: 0;
+}
+
+.team-directory-tournament a:hover {
+  color: var(--color-primary);
+}
+
+.team-directory-format {
+  font-size: 12px;
+  color: var(--color-text-muted);
+}
+
+.team-details-link {
+  width: 100%;
+  margin-top: auto;
+}

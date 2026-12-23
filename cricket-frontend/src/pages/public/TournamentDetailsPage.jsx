@@ -1,22 +1,20 @@
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Trophy, CalendarDays } from 'lucide-react';
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft, Trophy, CalendarDays } from "lucide-react";
 
-import useTournamentDetails from '../../hooks/useTournamentDetails';
+import useTournamentDetails from "../../hooks/useTournamentDetails";
+import TeamCard from "../../components/teams/TeamCard";
+import Card from "../../components/common/Card";
+import Button from "../../components/common/Button";
+import StatusBadge from "../../components/common/StatusBadge";
+import Loader from "../../components/common/Loader";
+import ErrorState from "../../components/common/ErrorState";
+import EmptyState from "../../components/common/EmptyState";
 
-import Card from '../../components/common/Card';
-import Button from '../../components/common/Button';
-import StatusBadge from '../../components/common/StatusBadge';
-import Loader from '../../components/common/Loader';
-import ErrorState from '../../components/common/ErrorState';
-import EmptyState from '../../components/common/EmptyState';
+import MatchCard from "../../components/dashboard/MatchCard";
 
-import MatchCard from '../../components/dashboard/MatchCard';
+import { formatTournamentDate } from "../../utils/cricketFormatters";
 
-import {
-  formatTournamentDate,
-} from '../../utils/cricketFormatters';
-
-import './TournamentDetailsPage.css';
+import "./TournamentDetailsPage.css";
 
 function MatchGroup({ title, matches }) {
   return (
@@ -31,11 +29,7 @@ function MatchGroup({ title, matches }) {
       ) : (
         <div className="tournament-details-grid">
           {matches.map((match) => (
-            <MatchCard
-              key={match._id}
-              match={match}
-              showScores={false}
-            />
+            <MatchCard key={match._id} match={match} showScores={false} />
           ))}
         </div>
       )}
@@ -44,12 +38,7 @@ function MatchGroup({ title, matches }) {
 }
 
 function TournamentDetailsContent({ tournamentId }) {
-  const {
-    data,
-    loading,
-    error,
-    refresh,
-  } = useTournamentDetails(tournamentId);
+  const { data, loading, error, refresh } = useTournamentDetails(tournamentId);
 
   return (
     <div className="tournament-details-page">
@@ -59,11 +48,7 @@ function TournamentDetailsContent({ tournamentId }) {
           All Tournaments
         </Link>
 
-        <Button
-          variant="secondary"
-          onClick={refresh}
-          disabled={loading}
-        >
+        <Button variant="secondary" onClick={refresh} disabled={loading}>
           Refresh
         </Button>
       </div>
@@ -71,10 +56,7 @@ function TournamentDetailsContent({ tournamentId }) {
       {loading ? (
         <Loader message="Fetching tournament details..." />
       ) : error ? (
-        <ErrorState
-          message={error}
-          onRetry={refresh}
-        />
+        <ErrorState message={error} onRetry={refresh} />
       ) : data ? (
         <TournamentOverview data={data} />
       ) : null}
@@ -85,29 +67,27 @@ function TournamentDetailsContent({ tournamentId }) {
 function TournamentOverview({ data }) {
   const { tournament, teams, matches } = data;
 
-  const liveMatches = matches.filter(
-    (match) => match.status === 'LIVE'
-  );
+  const liveMatches = matches.filter((match) => match.status === "LIVE");
 
   const scheduledMatches = matches.filter(
-    (match) => match.status === 'SCHEDULED'
+    (match) => match.status === "SCHEDULED",
   );
 
   const completedMatches = matches.filter(
-    (match) => match.status === 'COMPLETED'
+    (match) => match.status === "COMPLETED",
   );
 
   const abandonedMatches = matches.filter(
-    (match) => match.status === 'ABANDONED'
+    (match) => match.status === "ABANDONED",
   );
 
   const statistics = [
-    { label: 'Teams', value: teams.length },
-    { label: 'Total Matches', value: matches.length },
-    { label: 'Live', value: liveMatches.length },
-    { label: 'Scheduled', value: scheduledMatches.length },
-    { label: 'Completed', value: completedMatches.length },
-    { label: 'Abandoned', value: abandonedMatches.length },
+    { label: "Teams", value: teams.length },
+    { label: "Total Matches", value: matches.length },
+    { label: "Live", value: liveMatches.length },
+    { label: "Scheduled", value: scheduledMatches.length },
+    { label: "Completed", value: completedMatches.length },
+    { label: "Abandoned", value: abandonedMatches.length },
   ];
 
   return (
@@ -131,7 +111,7 @@ function TournamentOverview({ data }) {
           <CalendarDays size={18} aria-hidden="true" />
 
           {formatTournamentDate(tournament.startDate)}
-          {' – '}
+          {" – "}
           {formatTournamentDate(tournament.endDate)}
         </div>
       </Card>
@@ -162,33 +142,15 @@ function TournamentOverview({ data }) {
         ) : (
           <div className="tournament-details-grid">
             {teams.map((team) => (
-              <Card
-                key={team._id}
-                className="tournament-team-card"
-              >
-                <div className="team-avatar">
-                  {team.shortName}
-                </div>
-
-                <div>
-                  <h3>{team.name}</h3>
-                  <p>{team.shortName}</p>
-                </div>
-              </Card>
+              <TeamCard key={team._id} team={team} />
             ))}
           </div>
         )}
       </section>
 
-      <MatchGroup
-        title="Live Matches"
-        matches={liveMatches}
-      />
+      <MatchGroup title="Live Matches" matches={liveMatches} />
 
-      <MatchGroup
-        title="Scheduled Fixtures"
-        matches={scheduledMatches}
-      />
+      <MatchGroup title="Scheduled Fixtures" matches={scheduledMatches} />
 
       <MatchGroup
         title="Results"
@@ -202,10 +164,7 @@ function TournamentDetailsPage() {
   const { tournamentId } = useParams();
 
   return (
-    <TournamentDetailsContent
-      key={tournamentId}
-      tournamentId={tournamentId}
-    />
+    <TournamentDetailsContent key={tournamentId} tournamentId={tournamentId} />
   );
 }
 

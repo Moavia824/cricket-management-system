@@ -5,6 +5,8 @@ const navigation = [
   { label: 'Home', path: '/' },
   { label: 'Matches', path: '/matches' },
   { label: 'Tournaments', path: '/tournaments' },
+  { label: 'Teams', path: '/teams' },
+  { label: 'Players', path: '/players' },
 ];
 
 function PublicLayout() {

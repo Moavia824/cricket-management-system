@@ -3,7 +3,9 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import PublicLayout from "./layouts/PublicLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import ScorerLayout from "./layouts/ScorerLayout";
-
+import TeamsPage from "./pages/public/TeamsPage";
+import TeamDetailsPage from "./pages/public/TeamDetailsPage";
+import PlayersPage from './pages/public/PlayersPage';
 import HomePage from "./pages/public/HomePage";
 import MatchesPage from "./pages/public/MatchesPage";
 import MatchDetailsPage from "./pages/public/MatchDetailsPage";
@@ -30,6 +32,20 @@ function App() {
           <Route
             path="tournaments/:tournamentId"
             element={<TournamentDetailsPage />}
+          />
+
+          <Route path="teams" element={<TeamsPage />} />
+
+          <Route path="teams/:teamId" element={<TeamDetailsPage />} />
+
+          <Route
+  path="players"
+  element={<PlayersPage />}
+/>
+
+          <Route
+            path="players/:playerId"
+            element={<PlaceholderPage title="Player Profile" />}
           />
 
           <Route path="*" element={<NotFoundPage />} />
