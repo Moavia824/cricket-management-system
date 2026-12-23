@@ -1,17 +1,21 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
-import './PublicLayout.css';
+import { Link, NavLink, Outlet } from "react-router-dom";
+import "./PublicLayout.css";
 
 const navigation = [
-  { label: 'Home', path: '/' },
-  { label: 'Matches', path: '/matches' },
-  { label: 'Tournaments', path: '/tournaments' },
-  { label: 'Teams', path: '/teams' },
-  { label: 'Players', path: '/players' },
+  { label: "Home", path: "/" },
+  { label: "Matches", path: "/matches" },
+  { label: "Tournaments", path: "/tournaments" },
+  { label: "Teams", path: "/teams" },
+  { label: "Players", path: "/players" },
 ];
 
 function PublicLayout() {
   return (
     <div className="public-layout">
+      <a href="#main-content" className="skip-link">
+        Skip to main content
+      </a>
+
       <header className="public-header">
         <div className="container header-content">
           <Link to="/" className="brand">
@@ -23,9 +27,9 @@ function PublicLayout() {
               <NavLink
                 key={item.path}
                 to={item.path}
-                end={item.path === '/'}
+                end={item.path === "/"}
                 className={({ isActive }) =>
-                  `nav-link ${isActive ? 'nav-link--active' : ''}`
+                  `nav-link ${isActive ? "nav-link--active" : ""}`
                 }
               >
                 {item.label}
@@ -35,7 +39,7 @@ function PublicLayout() {
         </div>
       </header>
 
-      <main className="public-main container">
+      <main id="main-content" className="public-main container" tabIndex={-1}>
         <Outlet />
       </main>
 
@@ -43,9 +47,7 @@ function PublicLayout() {
         <div className="container footer-content">
           <p>Cricket Management System</p>
 
-          <p>
-            © {new Date().getFullYear()} All rights reserved.
-          </p>
+          <p>© {new Date().getFullYear()} All rights reserved.</p>
         </div>
       </footer>
     </div>
