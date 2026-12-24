@@ -96,3 +96,59 @@ export const getPlayerProfile = async (
     bowling,
   };
 };
+
+export const createPlayer = async (payload) => {
+  const response = await axiosClient.post(
+    '/players',
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to create player.'
+    );
+  }
+
+  return response.data;
+};
+
+export const updatePlayer = async (
+  playerId,
+  payload
+) => {
+  const response = await axiosClient.put(
+    `/players/${playerId}`,
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to update player.'
+    );
+  }
+
+  return response.data;
+};
+
+export const deletePlayer = async (playerId) => {
+  const response = await axiosClient.delete(
+    `/players/${playerId}`
+  );
+
+  if (response.data?.success !== true) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to delete player.'
+    );
+  }
+
+  return response.data;
+};

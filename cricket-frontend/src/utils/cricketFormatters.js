@@ -118,3 +118,10 @@ export const formatPlayerRole = (role) => {
 
   return roleLabels[role] || 'Unknown Role';
 };
+
+export const PLAYER_ROLES = [
+  'BATSMAN',
+  'BOWLER',
+  'ALL_ROUNDER',
+  'WICKET_KEEPER',
+];

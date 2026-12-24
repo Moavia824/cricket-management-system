@@ -5,6 +5,7 @@ import { getTeams } from '../api/teamApi';
 
 const initialState = {
   players: [],
+  teams: [],
   loading: true,
   error: null,
 };
@@ -15,7 +16,10 @@ function usePlayers() {
 
   useEffect(() => {
     const controller = new AbortController();
-    const options = { signal: controller.signal };
+
+    const options = {
+      signal: controller.signal,
+    };
 
     Promise.all([
       getPlayers(options),
@@ -23,21 +27,27 @@ function usePlayers() {
     ])
       .then(([players, teams]) => {
         const teamMap = new Map(
-          teams.map((team) => [team._id, team])
+          teams.map((team) => [
+            team._id,
+            team,
+          ])
         );
 
-        const enrichedPlayers = players.map((player) => ({
-          ...player,
+        const enrichedPlayers = players.map(
+          (player) => ({
+            ...player,
 
-          team:
-            teamMap.get(player.team?._id) ||
-            player.team ||
-            null,
-        }));
+            team:
+              teamMap.get(player.team?._id) ||
+              player.team ||
+              null,
+          })
+        );
 
         if (!controller.signal.aborted) {
           setState({
             players: enrichedPlayers,
+            teams,
             loading: false,
             error: null,
           });
@@ -48,6 +58,7 @@ function usePlayers() {
 
         setState({
           players: [],
+          teams: [],
           loading: false,
           error:
             error.response?.data?.message ||
@@ -62,6 +73,7 @@ function usePlayers() {
 
   const refresh = () => {
     setState(initialState);
+
     setRequestId((previous) => previous + 1);
   };
 

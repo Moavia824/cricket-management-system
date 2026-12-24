@@ -287,3 +287,14 @@
 .management-resource-link:hover {
   text-decoration: underline;
 }
+
+.management-filters select {
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (max-width: 1024px) {
+  .management-search {
+    flex-basis: 100%;
+  }
+}
