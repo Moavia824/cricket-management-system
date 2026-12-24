@@ -3,7 +3,11 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 import { startMatch } from '../../api/matchApi';
-import { setupInnings } from '../../api/inningsApi';
+
+import {
+  setupInnings,
+  recordDelivery,
+} from '../../api/inningsApi';
 
 import useMatchScorecard from '../../hooks/useMatchScorecard';
 
@@ -19,6 +23,30 @@ import EmptyState from '../../components/common/EmptyState';
 import StatusBadge from '../../components/common/StatusBadge';
 
 import './ScorerMatchPage.css';
+
+const getPendingKey = (matchId) =>
+  `cricket-pending-delivery:${matchId}`;
+
+const readPendingDelivery = (matchId) => {
+  try {
+    const stored = sessionStorage.getItem(
+      getPendingKey(matchId)
+    );
+
+    const delivery = JSON.parse(stored);
+
+    if (
+      delivery?.inningsId &&
+      delivery?.payload?.clientEventId
+    ) {
+      return delivery;
+    }
+
+    return null;
+  } catch {
+    return null;
+  }
+};
 
 function ScorerMatchContent({ matchId }) {
   const {
@@ -40,6 +68,9 @@ function ScorerMatchContent({ matchId }) {
   const [needsRefresh, setNeedsRefresh] =
     useState(false);
 
+  const [pendingDelivery, setPendingDelivery] =
+    useState(() => readPendingDelivery(matchId));
+
   const mutationLock = useRef(false);
 
   const match = scorecard?.match;
@@ -48,6 +79,19 @@ function ScorerMatchContent({ matchId }) {
     (innings) =>
       innings.status === 'IN_PROGRESS'
   );
+
+  const clearPendingDelivery = () => {
+    try {
+      sessionStorage.removeItem(
+        getPendingKey(matchId)
+      );
+    } catch {
+      // Retaining an already recorded event ID is
+      // safer than generating a replacement retry ID.
+    }
+
+    setPendingDelivery(null);
+  };
 
   const handleRefresh = () => {
     if (mutationLock.current) return;
@@ -61,12 +105,16 @@ function ScorerMatchContent({ matchId }) {
 
   const executeMutation = async (
     operation,
-    fallbackMessage
+    fallbackMessage,
+    { deliveryAttempt = null } = {}
   ) => {
     if (
       mutationLock.current ||
-      needsRefresh ||
-      loading
+      loading ||
+      (
+        !deliveryAttempt &&
+        (needsRefresh || pendingDelivery)
+      )
     ) {
       return;
     }
@@ -80,6 +128,12 @@ function ScorerMatchContent({ matchId }) {
     try {
       const response = await operation();
 
+      if (deliveryAttempt) {
+        clearPendingDelivery();
+      }
+
+      setNeedsRefresh(false);
+
       setSuccessMessage(
         response.message || fallbackMessage
       );
@@ -88,23 +142,45 @@ function ScorerMatchContent({ matchId }) {
     } catch (error) {
       const status = error.response?.status;
 
-      const mustRefresh =
+      const uncertainFailure =
         !status ||
-        status === 409 ||
+        status === 408 ||
         status >= 500;
+
+      const mustRefresh =
+        uncertainFailure ||
+        status === 404 ||
+        status === 409;
 
       const message =
         error.response?.data?.message ||
         error.message ||
         'Unable to complete the scoring operation.';
 
+      if (
+        deliveryAttempt &&
+        !uncertainFailure
+      ) {
+        clearPendingDelivery();
+      }
+
       setNeedsRefresh(mustRefresh);
 
-      setActionError(
-        mustRefresh
-          ? `${message} Refresh to verify the current match state before trying again.`
-          : message
-      );
+      if (
+        deliveryAttempt &&
+        uncertainFailure
+      ) {
+        setActionError(
+          `${message} Delivery status is uncertain. ` +
+          'Retry the same delivery instead of recording a new one.'
+        );
+      } else {
+        setActionError(
+          mustRefresh
+            ? `${message} Refresh to verify the current match state.`
+            : message
+        );
+      }
     } finally {
       mutationLock.current = false;
       setSubmitting(false);
@@ -138,6 +214,78 @@ function ScorerMatchContent({ matchId }) {
       'Opening players configured successfully.'
     );
   };
+
+  const submitDelivery = (deliveryAttempt) => {
+    return executeMutation(
+      () =>
+        recordDelivery(
+          deliveryAttempt.inningsId,
+          deliveryAttempt.payload
+        ),
+      'Delivery recorded successfully.',
+      { deliveryAttempt }
+    );
+  };
+
+  const handleDelivery = (
+    inningsId,
+    payload
+  ) => {
+    if (
+      mutationLock.current ||
+      loading ||
+      submitting ||
+      needsRefresh ||
+      pendingDelivery ||
+      match?.status !== 'LIVE' ||
+      activeInnings?.inningsId !== inningsId
+    ) {
+      return;
+    }
+
+    let deliveryAttempt;
+
+    try {
+      deliveryAttempt = {
+        inningsId,
+        payload: {
+          ...payload,
+          clientEventId: crypto.randomUUID(),
+        },
+      };
+
+      sessionStorage.setItem(
+        getPendingKey(matchId),
+        JSON.stringify(deliveryAttempt)
+      );
+    } catch {
+      setActionError(
+        'Unable to prepare a recoverable delivery request. ' +
+        'No delivery was submitted.'
+      );
+
+      return;
+    }
+
+    setPendingDelivery(deliveryAttempt);
+
+    return submitDelivery(deliveryAttempt);
+  };
+
+  const handleRetryDelivery = () => {
+    if (
+      !pendingDelivery ||
+      mutationLock.current
+    ) {
+      return;
+    }
+
+    return submitDelivery(pendingDelivery);
+  };
+
+  const scoringActionsBlocked =
+    needsRefresh ||
+    Boolean(pendingDelivery);
 
   return (
     <div className="scorer-match-page">
@@ -183,6 +331,36 @@ function ScorerMatchContent({ matchId }) {
         </p>
       )}
 
+      {pendingDelivery && !submitting && (
+        <Card className="pending-delivery-card">
+          <h2>Pending Delivery</h2>
+
+          <p>
+            A previous delivery has not been
+            confirmed. Resolve it before recording
+            another delivery.
+          </p>
+
+          <p>
+            Runs off bat:{' '}
+            {pendingDelivery.payload.runsOffBat}
+          </p>
+
+          <p>
+            Boundary:{' '}
+            {pendingDelivery.payload.boundary || 'None'}
+          </p>
+
+          <Button
+            variant="secondary"
+            onClick={handleRetryDelivery}
+            disabled={loading || submitting}
+          >
+            Retry Same Delivery
+          </Button>
+        </Card>
+      )}
+
       {loading ? (
         <Loader message="Fetching match details..." />
       ) : error ? (
@@ -202,7 +380,7 @@ function ScorerMatchContent({ matchId }) {
               match={match}
               onStart={handleStart}
               submitting={submitting}
-              needsRefresh={needsRefresh}
+              needsRefresh={scoringActionsBlocked}
             />
           ) : match.status === 'LIVE' ? (
             activeInnings ? (
@@ -211,9 +389,10 @@ function ScorerMatchContent({ matchId }) {
                 matchId={matchId}
                 inningsId={activeInnings.inningsId}
                 onSetup={handleSetup}
+                onDelivery={handleDelivery}
                 onRefresh={handleRefresh}
                 submitting={submitting}
-                needsRefresh={needsRefresh}
+                needsRefresh={scoringActionsBlocked}
               />
             ) : (
               <EmptyState

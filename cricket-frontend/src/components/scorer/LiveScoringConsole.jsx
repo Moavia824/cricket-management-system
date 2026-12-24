@@ -1,17 +1,17 @@
-import { Link } from 'react-router-dom';
+import { Link } from "react-router-dom";
 
-import useScorerInnings from '../../hooks/useScorerInnings';
+import useScorerInnings from "../../hooks/useScorerInnings";
 
-import Card from '../common/Card';
-import Loader from '../common/Loader';
-import ErrorState from '../common/ErrorState';
-import StatusBadge from '../common/StatusBadge';
+import Card from "../common/Card";
+import Loader from "../common/Loader";
+import ErrorState from "../common/ErrorState";
+import StatusBadge from "../common/StatusBadge";
+import DeliveryControls from "./DeliveryControls";
+import OpeningPlayersForm from "./OpeningPlayersForm";
 
-import OpeningPlayersForm from './OpeningPlayersForm';
+import { formatScore } from "../../utils/cricketFormatters";
 
-import { formatScore } from '../../utils/cricketFormatters';
-
-import './LiveScoringConsole.css';
+import "./LiveScoringConsole.css";
 
 function CurrentPlayer({ label, name }) {
   return (
@@ -27,43 +27,26 @@ function LiveScoringConsole({
   matchId,
   inningsId,
   onSetup,
+  onDelivery,
   onRefresh,
   submitting,
   needsRefresh,
 }) {
-  const {
-    data,
-    loading,
-    error,
-  } = useScorerInnings(matchId, inningsId);
+  const { data, loading, error } = useScorerInnings(matchId, inningsId);
 
   if (loading) {
-    return (
-      <Loader message="Fetching innings details..." />
-    );
+    return <Loader message="Fetching innings details..." />;
   }
 
   if (error) {
-    return (
-      <ErrorState
-        message={error}
-        onRetry={onRefresh}
-      />
-    );
+    return <ErrorState message={error} onRetry={onRefresh} />;
   }
 
   if (!data) return null;
 
-  const {
-    match,
-    innings,
-    players,
-  } = data;
+  const { match, innings, players } = data;
 
-  if (
-    match.status !== 'LIVE' ||
-    innings.status !== 'IN_PROGRESS'
-  ) {
+  if (match.status !== "LIVE" || innings.status !== "IN_PROGRESS") {
     return (
       <ErrorState
         title="Match state changed"
@@ -95,8 +78,7 @@ function LiveScoringConsole({
     );
   }
 
-  const isTeamABatting =
-    battingTeamId === teamAId;
+  const isTeamABatting = battingTeamId === teamAId;
 
   const battingLineup = isTeamABatting
     ? match.teamAPlayers || []
@@ -107,28 +89,24 @@ function LiveScoringConsole({
     : match.teamAPlayers || [];
 
   const hasPlayingXI =
-    battingLineup.length === 11 &&
-    bowlingLineup.length === 11;
+    battingLineup.length === 11 && bowlingLineup.length === 11;
 
   const battingPlayers = players.filter(
     (player) =>
-      battingLineup.includes(player._id) &&
-      player.team?._id === battingTeamId
+      battingLineup.includes(player._id) && player.team?._id === battingTeamId,
   );
 
   const bowlingPlayers = players.filter(
     (player) =>
-      bowlingLineup.includes(player._id) &&
-      player.team?._id === bowlingTeamId
+      bowlingLineup.includes(player._id) && player.team?._id === bowlingTeamId,
   );
 
   const getPlayerName = (playerId) => {
-    if (!playerId) return 'Not selected';
+    if (!playerId) return "Not selected";
 
     return (
-      players.find(
-        (player) => player._id === playerId
-      )?.name || 'Player unavailable'
+      players.find((player) => player._id === playerId)?.name ||
+      "Player unavailable"
     );
   };
 
@@ -144,37 +122,47 @@ function LiveScoringConsole({
     innings.remainingBalls === 0 ||
     innings.wickets >= 10 ||
     innings.legalBalls >= innings.oversLimit * 6 ||
-    (
-      innings.target != null &&
-      innings.totalRuns >= innings.target
-    );
+    (innings.target != null && innings.totalRuns >= innings.target);
 
-  const requiresBatsman =
-    !innings.currentStriker ||
-    !innings.currentNonStriker;
+  const requiresBatsman = !innings.currentStriker || !innings.currentNonStriker;
 
-  const requiresBowler =
-    !innings.currentBowler;
+  const requiresBowler = !innings.currentBowler;
+
+  const hasEligibleCurrentPlayers =
+    battingPlayers.some((player) => player._id === innings.currentStriker) &&
+    battingPlayers.some((player) => player._id === innings.currentNonStriker) &&
+    bowlingPlayers.some((player) => player._id === innings.currentBowler) &&
+    new Set([
+      innings.currentStriker,
+      innings.currentNonStriker,
+      innings.currentBowler,
+    ]).size === 3;
+
+  const canRecordDelivery =
+    match.status === "LIVE" &&
+    innings.status === "IN_PROGRESS" &&
+    hasPlayingXI &&
+    hasEligibleCurrentPlayers &&
+    !scoringFinished &&
+    !setupRequired &&
+    !requiresBatsman &&
+    !requiresBowler &&
+    !needsRefresh &&
+    !submitting;
 
   const hasOpeningCandidates =
-    battingPlayers.length >= 2 &&
-    bowlingPlayers.length >= 1;
+    battingPlayers.length >= 2 && bowlingPlayers.length >= 1;
 
   const runRate =
     innings.legalBalls > 0
-      ? (
-          (innings.totalRuns * 6) /
-          innings.legalBalls
-        ).toFixed(2)
-      : '—';
+      ? ((innings.totalRuns * 6) / innings.legalBalls).toFixed(2)
+      : "—";
 
   return (
     <section className="live-scoring-console">
       <Card className="scorer-scoreboard">
         <div className="scorer-scoreboard-heading">
-          <h2>
-            Innings {innings.inningsNumber}
-          </h2>
+          <h2>Innings {innings.inningsNumber}</h2>
 
           <StatusBadge status={innings.status} />
         </div>
@@ -186,8 +174,7 @@ function LiveScoringConsole({
         </strong>
 
         <p>
-          {innings.overs} /{' '}
-          {innings.oversLimit} overs
+          {innings.overs} / {innings.oversLimit} overs
         </p>
 
         <div className="scorer-scoreboard-stats">
@@ -216,21 +203,30 @@ function LiveScoringConsole({
       </Card>
 
       {scoringFinished ? (
-        <Card className="scoring-ready-card">
-          <h2>Scoring finished</h2>
+        <>
+          {!hasEligibleCurrentPlayers && (
+            <Card className="scorer-lineup-required">
+              <h2>Player availability issue</h2>
 
-          <p>
-            This innings has reached a scoring limit.
-            Innings completion will be handled separately.
-          </p>
-        </Card>
+              <p>
+                One or more selected players are no longer eligible. Refresh to
+                check the current state.
+              </p>
+            </Card>
+          )}
+
+          <DeliveryControls
+            disabled={!canRecordDelivery}
+            submitting={submitting}
+            onDelivery={(payload) => onDelivery(inningsId, payload)}
+          />
+        </>
       ) : !hasPlayingXI ? (
         <Card className="scorer-lineup-required">
           <h2>Playing XI Required</h2>
 
           <p>
-            Configure both team lineups before setting
-            up the opening players.
+            Configure both team lineups before setting up the opening players.
           </p>
 
           <Link
@@ -247,17 +243,15 @@ function LiveScoringConsole({
             bowlingPlayers={bowlingPlayers}
             submitting={submitting}
             needsRefresh={needsRefresh}
-            onSubmit={(payload) =>
-              onSetup(inningsId, payload)
-            }
+            onSubmit={(payload) => onSetup(inningsId, payload)}
           />
         ) : (
           <Card className="scorer-lineup-required">
             <h2>Eligible players unavailable</h2>
 
             <p>
-              At least two eligible batsmen and one
-              eligible bowler are required.
+              At least two eligible batsmen and one eligible bowler are
+              required.
             </p>
           </Card>
         )
@@ -269,23 +263,17 @@ function LiveScoringConsole({
             <div className="scorer-current-player-grid">
               <CurrentPlayer
                 label="Striker"
-                name={getPlayerName(
-                  innings.currentStriker
-                )}
+                name={getPlayerName(innings.currentStriker)}
               />
 
               <CurrentPlayer
                 label="Non-Striker"
-                name={getPlayerName(
-                  innings.currentNonStriker
-                )}
+                name={getPlayerName(innings.currentNonStriker)}
               />
 
               <CurrentPlayer
                 label="Bowler"
-                name={getPlayerName(
-                  innings.currentBowler
-                )}
+                name={getPlayerName(innings.currentBowler)}
               />
             </div>
           </section>
@@ -295,26 +283,18 @@ function LiveScoringConsole({
               <h2>Player selection required</h2>
 
               {requiresBatsman && (
-                <p>
-                  A batsman must be selected before
-                  the next delivery.
-                </p>
+                <p>A batsman must be selected before the next delivery.</p>
               )}
 
               {requiresBowler && (
-                <p>
-                  A bowler must be selected before
-                  the next delivery.
-                </p>
+                <p>A bowler must be selected before the next delivery.</p>
               )}
             </Card>
           ) : (
             <Card className="scoring-ready-card">
               <h2>Opening Players Configured</h2>
 
-              <p>
-                Current players are configured.
-              </p>
+              <p>Current players are configured.</p>
             </Card>
           )}
         </>
