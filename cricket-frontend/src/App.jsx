@@ -9,6 +9,7 @@ import TeamDetailsPage from "./pages/public/TeamDetailsPage";
 import ManageTeamsPage from "./pages/admin/ManageTeamsPage";
 import PlayersPage from "./pages/public/PlayersPage";
 import PlayerDetailsPage from "./pages/public/PlayerDetailsPage";
+import ScorerMatchesPage from "./pages/scorer/ScorerMatchesPage";
 import ManagePlayersPage from "./pages/admin/ManagePlayersPage";
 import HomePage from "./pages/public/HomePage";
 import MatchesPage from "./pages/public/MatchesPage";
@@ -73,12 +74,12 @@ function App() {
         {/* Scorer Routes */}
 
         <Route path="scorer" element={<ScorerLayout />}>
-          <Route index element={<PlaceholderPage title="Scorer Dashboard" />} />
-
           <Route
-            path="matches"
-            element={<PlaceholderPage title="Select Match" />}
+            index
+            element={<ScorerMatchesPage key="dashboard" dashboard />}
           />
+
+          <Route path="matches" element={<ScorerMatchesPage key="matches" />} />
 
           <Route
             path="matches/:matchId"

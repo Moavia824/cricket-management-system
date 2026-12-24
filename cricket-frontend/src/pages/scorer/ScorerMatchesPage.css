@@ -1,0 +1,236 @@
+.scorer-matches-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.scorer-page-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.scorer-page-heading p {
+  margin-top: var(--space-xs);
+  color: var(--color-text-muted);
+}
+
+.scorer-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.scorer-match-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.scorer-match-section h2 {
+  font-size: 20px;
+}
+
+.scorer-matches-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: var(--space-md);
+}
+
+.scorer-match-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.scorer-match-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.scorer-match-tournament {
+  color: var(--color-text-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.scorer-match-teams {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.scorer-team {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.scorer-team strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.scorer-team-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+
+  border-radius: var(--radius-md);
+  background: var(--color-background);
+
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.scorer-versus {
+  padding-left: 12px;
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.scorer-match-date {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.scorer-match-date svg {
+  flex-shrink: 0;
+}
+
+.scorer-lineup-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  padding: var(--space-md);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+.scorer-lineup-status svg {
+  flex-shrink: 0;
+}
+
+.scorer-lineup-status p {
+  margin-top: var(--space-xs);
+  font-size: 12px;
+}
+
+.scorer-lineup-status--ready {
+  background: #f0fdf4;
+  color: var(--color-success);
+}
+
+.scorer-lineup-status--pending {
+  background: #fffbeb;
+  color: #92400e;
+}
+
+.scorer-match-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+
+  margin-top: auto;
+}
+
+.scorer-match-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.scorer-view-all {
+  display: flex;
+  justify-content: center;
+}
+
+.scorer-match-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.scorer-match-search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+
+  flex: 1;
+  min-width: 0;
+
+  padding: 10px 12px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.scorer-match-search input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.scorer-match-search:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.scorer-status-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+.scorer-match-count {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+@media (max-width: 768px) {
+  .scorer-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .scorer-match-filters {
+    align-items: stretch;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .scorer-stat-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .scorer-page-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .scorer-matches-grid {
+    grid-template-columns: 1fr;
+  }
+}
