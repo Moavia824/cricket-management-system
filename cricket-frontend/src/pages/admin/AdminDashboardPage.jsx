@@ -77,6 +77,7 @@ function DashboardContent({ data }) {
     'UPCOMING',
     'LIVE',
     'COMPLETED',
+    'CANCELLED',
   ].map((status) => ({
     status,
     count: tournaments.filter(

@@ -120,3 +120,59 @@ export const getTournamentLeaderboards = async (
 
   return data;
 };
+
+export const createTournament = async (payload) => {
+  const response = await axiosClient.post(
+    '/tournaments',
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to create tournament.'
+    );
+  }
+
+  return response.data;
+};
+
+export const updateTournament = async (
+  tournamentId,
+  payload
+) => {
+  const response = await axiosClient.put(
+    `/tournaments/${tournamentId}`,
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to update tournament.'
+    );
+  }
+
+  return response.data;
+};
+
+export const deleteTournament = async (tournamentId) => {
+  const response = await axiosClient.delete(
+    `/tournaments/${tournamentId}`
+  );
+
+  if (response.data?.success !== true) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to delete tournament.'
+    );
+  }
+
+  return response.data;
+};

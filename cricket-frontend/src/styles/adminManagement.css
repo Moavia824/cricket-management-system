@@ -1,0 +1,253 @@
+.management-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  min-width: 0;
+}
+
+.management-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.management-heading h1 {
+  font-size: clamp(24px, 4vw, 32px);
+}
+
+.management-heading-actions,
+.management-form-actions,
+.management-row-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Filters */
+
+.management-filters {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.management-search {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: var(--space-sm);
+
+  min-width: 0;
+  padding: 0 12px;
+
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  color: var(--color-text-muted);
+}
+
+.management-search:focus-within {
+  border-color: var(--color-primary);
+}
+
+.management-search svg {
+  flex-shrink: 0;
+}
+
+.management-search input {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+
+  border: none;
+  background: transparent;
+  color: var(--color-text);
+}
+
+.management-filters select,
+.management-field input,
+.management-field select {
+  padding: 10px 12px;
+  min-height: 44px;
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* Forms */
+
+.management-form-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.management-form-card h2 {
+  font-size: 20px;
+}
+
+.management-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.management-form fieldset {
+  padding: 0;
+  margin: 0;
+  border: none;
+  min-width: 0;
+}
+
+.management-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.management-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.management-field--full {
+  grid-column: 1 / -1;
+}
+
+.management-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.management-field input,
+.management-field select {
+  width: 100%;
+  min-width: 0;
+}
+
+.management-field input:disabled,
+.management-field select:disabled {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.management-form-actions {
+  justify-content: flex-end;
+}
+
+/* Tables */
+
+.management-table-card {
+  min-width: 0;
+  overflow: hidden;
+}
+
+.management-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.management-table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: collapse;
+}
+
+.management-table th,
+.management-table td {
+  padding: 14px 12px;
+
+  text-align: left;
+  white-space: nowrap;
+
+  border-bottom: 1px solid var(--color-border);
+  font-size: 14px;
+}
+
+.management-table thead {
+  background: var(--color-background);
+  color: var(--color-text-muted);
+}
+
+.management-table tbody th {
+  font-weight: 600;
+}
+
+.management-table tbody tr:last-child td,
+.management-table tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.management-table tbody tr:hover {
+  background: var(--color-background);
+}
+
+.management-row-actions {
+  flex-wrap: nowrap;
+}
+
+.management-row-actions .btn {
+  padding-inline: 12px;
+  font-size: 13px;
+}
+
+/* Feedback */
+
+.management-muted {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.management-success,
+.management-error {
+  padding: 12px 16px;
+  border: 1px solid;
+  border-radius: var(--radius-md);
+
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.management-success {
+  background: #f0fdf4;
+  border-color: #bbf7d0;
+  color: #166534;
+}
+
+.management-error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+/* Responsive */
+
+@media (max-width: 640px) {
+  .management-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .management-filters {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .management-search {
+    flex: initial;
+  }
+
+  .management-table-card {
+    padding: var(--space-md);
+  }
+}
