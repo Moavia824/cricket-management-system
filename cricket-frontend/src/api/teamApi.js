@@ -63,3 +63,56 @@ export const getTeamDetails = async (
     matches,
   };
 };
+
+export const createTeam = async (payload) => {
+  const response = await axiosClient.post(
+    '/teams',
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to create team.'
+    );
+  }
+
+  return response.data;
+};
+
+export const updateTeam = async (teamId, payload) => {
+  const response = await axiosClient.put(
+    `/teams/${teamId}`,
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to update team.'
+    );
+  }
+
+  return response.data;
+};
+
+export const deleteTeam = async (teamId) => {
+  const response = await axiosClient.delete(
+    `/teams/${teamId}`
+  );
+
+  if (response.data?.success !== true) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to delete team.'
+    );
+  }
+
+  return response.data;
+};

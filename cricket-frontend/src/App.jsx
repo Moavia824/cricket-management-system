@@ -6,6 +6,7 @@ import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import ScorerLayout from "./layouts/ScorerLayout";
 import TeamsPage from "./pages/public/TeamsPage";
 import TeamDetailsPage from "./pages/public/TeamDetailsPage";
+import ManageTeamsPage from "./pages/admin/ManageTeamsPage";
 import PlayersPage from "./pages/public/PlayersPage";
 import PlayerDetailsPage from "./pages/public/PlayerDetailsPage";
 import HomePage from "./pages/public/HomePage";
@@ -55,10 +56,7 @@ function App() {
 
           <Route path="tournaments" element={<ManageTournamentsPage />} />
 
-          <Route
-            path="teams"
-            element={<PlaceholderPage title="Manage Teams" />}
-          />
+          <Route path="teams" element={<ManageTeamsPage />} />
 
           <Route
             path="players"

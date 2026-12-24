@@ -251,3 +251,39 @@
     padding: var(--space-md);
   }
 }
+
+/* Team Management */
+
+.management-team-identity {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.management-team-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 40px;
+  height: 40px;
+  padding-inline: var(--space-sm);
+  flex-shrink: 0;
+
+  background: #dbeafe;
+  color: var(--color-primary);
+
+  border-radius: var(--radius-sm);
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.management-resource-link {
+  color: var(--color-primary);
+  font-weight: 500;
+}
+
+.management-resource-link:hover {
+  text-decoration: underline;
+}
