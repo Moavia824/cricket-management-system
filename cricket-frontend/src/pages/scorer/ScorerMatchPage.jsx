@@ -1,44 +1,35 @@
-import { useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
-import { startMatch } from '../../api/matchApi';
+import { startMatch } from "../../api/matchApi";
 
-import {
-  setupInnings,
-  recordDelivery,
-} from '../../api/inningsApi';
+import { setupInnings, recordDelivery } from "../../api/inningsApi";
 
-import useMatchScorecard from '../../hooks/useMatchScorecard';
+import useMatchScorecard from "../../hooks/useMatchScorecard";
 
-import TossForm from '../../components/scorer/TossForm';
-import LiveScoringConsole from '../../components/scorer/LiveScoringConsole';
-import MatchSummary from '../../components/matches/MatchSummary';
+import TossForm from "../../components/scorer/TossForm";
+import LiveScoringConsole from "../../components/scorer/LiveScoringConsole";
+import MatchSummary from "../../components/matches/MatchSummary";
 
-import Button from '../../components/common/Button';
-import Card from '../../components/common/Card';
-import Loader from '../../components/common/Loader';
-import ErrorState from '../../components/common/ErrorState';
-import EmptyState from '../../components/common/EmptyState';
-import StatusBadge from '../../components/common/StatusBadge';
+import Button from "../../components/common/Button";
+import Card from "../../components/common/Card";
+import Loader from "../../components/common/Loader";
+import ErrorState from "../../components/common/ErrorState";
+import EmptyState from "../../components/common/EmptyState";
+import StatusBadge from "../../components/common/StatusBadge";
 
-import './ScorerMatchPage.css';
+import "./ScorerMatchPage.css";
 
-const getPendingKey = (matchId) =>
-  `cricket-pending-delivery:${matchId}`;
+const getPendingKey = (matchId) => `cricket-pending-delivery:${matchId}`;
 
 const readPendingDelivery = (matchId) => {
   try {
-    const stored = sessionStorage.getItem(
-      getPendingKey(matchId)
-    );
+    const stored = sessionStorage.getItem(getPendingKey(matchId));
 
     const delivery = JSON.parse(stored);
 
-    if (
-      delivery?.inningsId &&
-      delivery?.payload?.clientEventId
-    ) {
+    if (delivery?.inningsId && delivery?.payload?.clientEventId) {
       return delivery;
     }
 
@@ -49,42 +40,31 @@ const readPendingDelivery = (matchId) => {
 };
 
 function ScorerMatchContent({ matchId }) {
-  const {
-    scorecard,
-    loading,
-    error,
-    refresh,
-  } = useMatchScorecard(matchId);
+  const { scorecard, loading, error, refresh } = useMatchScorecard(matchId);
 
-  const [submitting, setSubmitting] =
-    useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const [actionError, setActionError] =
-    useState('');
+  const [actionError, setActionError] = useState("");
 
-  const [successMessage, setSuccessMessage] =
-    useState('');
+  const [successMessage, setSuccessMessage] = useState("");
 
-  const [needsRefresh, setNeedsRefresh] =
-    useState(false);
+  const [needsRefresh, setNeedsRefresh] = useState(false);
 
-  const [pendingDelivery, setPendingDelivery] =
-    useState(() => readPendingDelivery(matchId));
+  const [pendingDelivery, setPendingDelivery] = useState(() =>
+    readPendingDelivery(matchId),
+  );
 
   const mutationLock = useRef(false);
 
   const match = scorecard?.match;
 
   const activeInnings = scorecard?.innings.find(
-    (innings) =>
-      innings.status === 'IN_PROGRESS'
+    (innings) => innings.status === "IN_PROGRESS",
   );
 
   const clearPendingDelivery = () => {
     try {
-      sessionStorage.removeItem(
-        getPendingKey(matchId)
-      );
+      sessionStorage.removeItem(getPendingKey(matchId));
     } catch {
       // Retaining an already recorded event ID is
       // safer than generating a replacement retry ID.
@@ -96,8 +76,8 @@ function ScorerMatchContent({ matchId }) {
   const handleRefresh = () => {
     if (mutationLock.current) return;
 
-    setActionError('');
-    setSuccessMessage('');
+    setActionError("");
+    setSuccessMessage("");
     setNeedsRefresh(false);
 
     refresh();
@@ -106,15 +86,12 @@ function ScorerMatchContent({ matchId }) {
   const executeMutation = async (
     operation,
     fallbackMessage,
-    { deliveryAttempt = null } = {}
+    { deliveryAttempt = null } = {},
   ) => {
     if (
       mutationLock.current ||
       loading ||
-      (
-        !deliveryAttempt &&
-        (needsRefresh || pendingDelivery)
-      )
+      (!deliveryAttempt && (needsRefresh || pendingDelivery))
     ) {
       return;
     }
@@ -122,8 +99,8 @@ function ScorerMatchContent({ matchId }) {
     mutationLock.current = true;
 
     setSubmitting(true);
-    setActionError('');
-    setSuccessMessage('');
+    setActionError("");
+    setSuccessMessage("");
 
     try {
       const response = await operation();
@@ -134,51 +111,37 @@ function ScorerMatchContent({ matchId }) {
 
       setNeedsRefresh(false);
 
-      setSuccessMessage(
-        response.message || fallbackMessage
-      );
+      setSuccessMessage(response.message || fallbackMessage);
 
       refresh();
     } catch (error) {
       const status = error.response?.status;
 
-      const uncertainFailure =
-        !status ||
-        status === 408 ||
-        status >= 500;
+      const uncertainFailure = !status || status === 408 || status >= 500;
 
-      const mustRefresh =
-        uncertainFailure ||
-        status === 404 ||
-        status === 409;
+      const mustRefresh = uncertainFailure || status === 404 || status === 409;
 
       const message =
         error.response?.data?.message ||
         error.message ||
-        'Unable to complete the scoring operation.';
+        "Unable to complete the scoring operation.";
 
-      if (
-        deliveryAttempt &&
-        !uncertainFailure
-      ) {
+      if (deliveryAttempt && !uncertainFailure) {
         clearPendingDelivery();
       }
 
       setNeedsRefresh(mustRefresh);
 
-      if (
-        deliveryAttempt &&
-        uncertainFailure
-      ) {
+      if (deliveryAttempt && uncertainFailure) {
         setActionError(
           `${message} Delivery status is uncertain. ` +
-          'Retry the same delivery instead of recording a new one.'
+            "Retry the same delivery instead of recording a new one.",
         );
       } else {
         setActionError(
           mustRefresh
             ? `${message} Refresh to verify the current match state.`
-            : message
+            : message,
         );
       }
     } finally {
@@ -188,56 +151,43 @@ function ScorerMatchContent({ matchId }) {
   };
 
   const handleStart = (payload) => {
-    if (match?.status !== 'SCHEDULED') {
+    if (match?.status !== "SCHEDULED") {
       return;
     }
 
     return executeMutation(
       () => startMatch(matchId, payload),
-      'Match started successfully.'
+      "Match started successfully.",
     );
   };
 
-  const handleSetup = (
-    inningsId,
-    payload
-  ) => {
-    if (
-      match?.status !== 'LIVE' ||
-      activeInnings?.inningsId !== inningsId
-    ) {
+  const handleSetup = (inningsId, payload) => {
+    if (match?.status !== "LIVE" || activeInnings?.inningsId !== inningsId) {
       return;
     }
 
     return executeMutation(
       () => setupInnings(inningsId, payload),
-      'Opening players configured successfully.'
+      "Opening players configured successfully.",
     );
   };
 
   const submitDelivery = (deliveryAttempt) => {
     return executeMutation(
-      () =>
-        recordDelivery(
-          deliveryAttempt.inningsId,
-          deliveryAttempt.payload
-        ),
-      'Delivery recorded successfully.',
-      { deliveryAttempt }
+      () => recordDelivery(deliveryAttempt.inningsId, deliveryAttempt.payload),
+      "Delivery recorded successfully.",
+      { deliveryAttempt },
     );
   };
 
-  const handleDelivery = (
-    inningsId,
-    payload
-  ) => {
+  const handleDelivery = (inningsId, payload) => {
     if (
       mutationLock.current ||
       loading ||
       submitting ||
       needsRefresh ||
       pendingDelivery ||
-      match?.status !== 'LIVE' ||
+      match?.status !== "LIVE" ||
       activeInnings?.inningsId !== inningsId
     ) {
       return;
@@ -256,12 +206,12 @@ function ScorerMatchContent({ matchId }) {
 
       sessionStorage.setItem(
         getPendingKey(matchId),
-        JSON.stringify(deliveryAttempt)
+        JSON.stringify(deliveryAttempt),
       );
     } catch {
       setActionError(
-        'Unable to prepare a recoverable delivery request. ' +
-        'No delivery was submitted.'
+        "Unable to prepare a recoverable delivery request. " +
+          "No delivery was submitted.",
       );
 
       return;
@@ -273,32 +223,20 @@ function ScorerMatchContent({ matchId }) {
   };
 
   const handleRetryDelivery = () => {
-    if (
-      !pendingDelivery ||
-      mutationLock.current
-    ) {
+    if (!pendingDelivery || mutationLock.current) {
       return;
     }
 
     return submitDelivery(pendingDelivery);
   };
 
-  const scoringActionsBlocked =
-    needsRefresh ||
-    Boolean(pendingDelivery);
+  const scoringActionsBlocked = needsRefresh || Boolean(pendingDelivery);
 
   return (
     <div className="scorer-match-page">
       <div className="scorer-match-navigation">
-        <Link
-          to="/scorer/matches"
-          className="scorer-back-link"
-        >
-          <ArrowLeft
-            size={18}
-            aria-hidden="true"
-          />
-
+        <Link to="/scorer/matches" className="scorer-back-link">
+          <ArrowLeft size={18} aria-hidden="true" />
           All Scorer Matches
         </Link>
 
@@ -314,19 +252,13 @@ function ScorerMatchContent({ matchId }) {
       <h1>Scorer Match Workspace</h1>
 
       {successMessage && (
-        <p
-          className="scorer-action-success"
-          role="status"
-        >
+        <p className="scorer-action-success" role="status">
           {successMessage}
         </p>
       )}
 
       {actionError && (
-        <p
-          className="scorer-action-error"
-          role="alert"
-        >
+        <p className="scorer-action-error" role="alert">
           {actionError}
         </p>
       )}
@@ -336,19 +268,37 @@ function ScorerMatchContent({ matchId }) {
           <h2>Pending Delivery</h2>
 
           <p>
-            A previous delivery has not been
-            confirmed. Resolve it before recording
-            another delivery.
+            A previous delivery has not been confirmed. Resolve it before
+            recording another delivery.
           </p>
 
-          <p>
-            Runs off bat:{' '}
-            {pendingDelivery.payload.runsOffBat}
-          </p>
+          <p>Runs off bat: {pendingDelivery.payload.runsOffBat}</p>
+
+          <p>Boundary: {pendingDelivery.payload.boundary || "None"}</p>
 
           <p>
-            Boundary:{' '}
-            {pendingDelivery.payload.boundary || 'None'}
+            Extras:{" "}
+            {[
+              {
+                label: "Wide",
+                value: pendingDelivery.payload.extras?.wides,
+              },
+              {
+                label: "No Ball",
+                value: pendingDelivery.payload.extras?.noBalls,
+              },
+              {
+                label: "Byes",
+                value: pendingDelivery.payload.extras?.byes,
+              },
+              {
+                label: "Leg Byes",
+                value: pendingDelivery.payload.extras?.legByes,
+              },
+            ]
+              .filter((extra) => extra.value > 0)
+              .map((extra) => `${extra.label}: ${extra.value}`)
+              .join(", ") || "None"}
           </p>
 
           <Button
@@ -364,25 +314,19 @@ function ScorerMatchContent({ matchId }) {
       {loading ? (
         <Loader message="Fetching match details..." />
       ) : error ? (
-        <ErrorState
-          message={error}
-          onRetry={handleRefresh}
-        />
+        <ErrorState message={error} onRetry={handleRefresh} />
       ) : match ? (
         <>
-          <MatchSummary
-            match={match}
-            innings={scorecard.innings}
-          />
+          <MatchSummary match={match} innings={scorecard.innings} />
 
-          {match.status === 'SCHEDULED' ? (
+          {match.status === "SCHEDULED" ? (
             <TossForm
               match={match}
               onStart={handleStart}
               submitting={submitting}
               needsRefresh={scoringActionsBlocked}
             />
-          ) : match.status === 'LIVE' ? (
+          ) : match.status === "LIVE" ? (
             activeInnings ? (
               <LiveScoringConsole
                 key={activeInnings.inningsId}
@@ -406,15 +350,9 @@ function ScorerMatchContent({ matchId }) {
 
               <h2>Scoring unavailable</h2>
 
-              <p>
-                This match is not available
-                for scoring.
-              </p>
+              <p>This match is not available for scoring.</p>
 
-              <Link
-                to={`/matches/${matchId}`}
-                className="btn btn--secondary"
-              >
+              <Link to={`/matches/${matchId}`} className="btn btn--secondary">
                 View Public Scorecard
               </Link>
             </Card>
@@ -428,12 +366,7 @@ function ScorerMatchContent({ matchId }) {
 function ScorerMatchPage() {
   const { matchId } = useParams();
 
-  return (
-    <ScorerMatchContent
-      key={matchId}
-      matchId={matchId}
-    />
-  );
+  return <ScorerMatchContent key={matchId} matchId={matchId} />;
 }
 
 export default ScorerMatchPage;
