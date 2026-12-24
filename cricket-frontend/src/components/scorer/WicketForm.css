@@ -1,0 +1,99 @@
+.wicket-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.wicket-form h3 {
+  color: var(--color-danger);
+  font-size: 18px;
+}
+
+.wicket-player-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+
+  padding: var(--space-md);
+
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: var(--radius-md);
+}
+
+.wicket-player-info span {
+  font-size: 13px;
+  color: #991b1b;
+}
+
+.wicket-player-info strong {
+  font-size: 18px;
+  color: var(--color-danger);
+}
+
+.wicket-form-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-md);
+
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+
+  border: none;
+}
+
+.wicket-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.wicket-form-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.wicket-form-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.wicket-form-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.wicket-warning {
+  padding: var(--space-md);
+
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-md);
+
+  color: #92400e;
+  font-size: 13px;
+}
+
+.wicket-form-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 600px) {
+  .wicket-form-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .wicket-form-actions .btn {
+    width: 100%;
+  }
+}

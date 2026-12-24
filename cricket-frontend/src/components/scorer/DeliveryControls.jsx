@@ -3,6 +3,8 @@ import { useState } from 'react';
 import Card from '../common/Card';
 import Button from '../common/Button';
 
+import WicketForm from './WicketForm';
+
 import './DeliveryControls.css';
 
 const deliveryModes = [
@@ -11,11 +13,15 @@ const deliveryModes = [
   { label: 'No Ball', value: 'NO_BALL' },
   { label: 'Byes', value: 'BYE' },
   { label: 'Leg Byes', value: 'LEG_BYE' },
+  { label: 'Wicket', value: 'WICKET' },
 ];
 
 const runs = [0, 1, 2, 3, 4, 5, 6];
 
 function DeliveryControls({
+  strikerId,
+  strikerName,
+  fielders,
   onDelivery,
   disabled,
   submitting,
@@ -59,9 +65,7 @@ function DeliveryControls({
         payload = {
           runsOffBat: 0,
           boundary: 0,
-          extras: {
-            wides: 1,
-          },
+          extras: { wides: 1 },
           wicket: null,
         };
         break;
@@ -70,9 +74,7 @@ function DeliveryControls({
         payload = {
           runsOffBat: value,
           boundary,
-          extras: {
-            noBalls: 1,
-          },
+          extras: { noBalls: 1 },
           wicket: null,
         };
         break;
@@ -88,9 +90,7 @@ function DeliveryControls({
         payload = {
           runsOffBat: 0,
           boundary: 0,
-          extras: {
-            byes: value,
-          },
+          extras: { byes: value },
           wicket: null,
         };
         break;
@@ -106,9 +106,7 @@ function DeliveryControls({
         payload = {
           runsOffBat: 0,
           boundary: 0,
-          extras: {
-            legByes: value,
-          },
+          extras: { legByes: value },
           wicket: null,
         };
         break;
@@ -158,7 +156,9 @@ function DeliveryControls({
             key={item.value}
             variant={
               mode === item.value
-                ? 'primary'
+                ? item.value === 'WICKET'
+                  ? 'danger'
+                  : 'primary'
                 : 'secondary'
             }
             aria-pressed={
@@ -174,28 +174,38 @@ function DeliveryControls({
         ))}
       </div>
 
-      {mode !== 'NORMAL' && (
-        <div className="delivery-extra-notice">
-          {mode === 'WIDE' ? (
-            <p>
-              Adds one extra run without increasing
-              the legal ball count.
-            </p>
-          ) : mode === 'NO_BALL' ? (
-            <p>
-              Adds one penalty run plus any runs off
-              the bat. Legal ball count remains unchanged.
-            </p>
-          ) : (
-            <p>
-              Runs are credited as extras.
-              This counts as a legal delivery.
-            </p>
-          )}
-        </div>
-      )}
+      {mode !== 'NORMAL' &&
+        mode !== 'WICKET' && (
+          <div className="delivery-extra-notice">
+            {mode === 'WIDE' ? (
+              <p>
+                Adds one extra run without increasing
+                the legal ball count.
+              </p>
+            ) : mode === 'NO_BALL' ? (
+              <p>
+                Adds one penalty run plus any runs off
+                the bat. Legal ball count remains unchanged.
+              </p>
+            ) : (
+              <p>
+                Runs are credited as extras.
+                This counts as a legal delivery.
+              </p>
+            )}
+          </div>
+        )}
 
-      {mode === 'WIDE' ? (
+      {mode === 'WICKET' ? (
+        <WicketForm
+          strikerId={strikerId}
+          strikerName={strikerName}
+          fielders={fielders}
+          onDelivery={onDelivery}
+          disabled={controlsDisabled}
+          submitting={submitting}
+        />
+      ) : mode === 'WIDE' ? (
         <section className="delivery-control-section">
           <h3>Wide Ball</h3>
 

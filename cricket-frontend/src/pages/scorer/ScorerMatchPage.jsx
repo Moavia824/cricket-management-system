@@ -301,6 +301,23 @@ function ScorerMatchContent({ matchId }) {
               .join(", ") || "None"}
           </p>
 
+          {pendingDelivery.payload.wicket && (
+            <>
+              <p>
+                Dismissal:{" "}
+                {pendingDelivery.payload.wicket.kind.replaceAll("_", " ")}
+              </p>
+
+              <p>
+                Dismissed Player ID: {pendingDelivery.payload.wicket.playerOut}
+              </p>
+
+              {pendingDelivery.payload.wicket.fielder && (
+                <p>Fielder ID: {pendingDelivery.payload.wicket.fielder}</p>
+              )}
+            </>
+          )}
+
           <Button
             variant="secondary"
             onClick={handleRetryDelivery}
