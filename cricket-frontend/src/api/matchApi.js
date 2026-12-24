@@ -186,3 +186,29 @@ export const abandonMatch = async (
 
   return response.data;
 };
+
+export const startMatch = async (
+  matchId,
+  payload
+) => {
+  const response = await axiosClient.post(
+    `/matches/${matchId}/start`,
+    payload
+  );
+
+  const data = response.data?.data;
+
+  if (
+    response.data?.success !== true ||
+    !data?.match?._id ||
+    !data?.innings?._id ||
+    data.match.status !== 'LIVE'
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to confirm match initialization.'
+    );
+  }
+
+  return response.data;
+};

@@ -10,6 +10,7 @@ import ManageTeamsPage from "./pages/admin/ManageTeamsPage";
 import PlayersPage from "./pages/public/PlayersPage";
 import PlayerDetailsPage from "./pages/public/PlayerDetailsPage";
 import ScorerMatchesPage from "./pages/scorer/ScorerMatchesPage";
+import ScorerMatchPage from "./pages/scorer/ScorerMatchPage";
 import ManagePlayersPage from "./pages/admin/ManagePlayersPage";
 import HomePage from "./pages/public/HomePage";
 import MatchesPage from "./pages/public/MatchesPage";
@@ -19,7 +20,6 @@ import MatchLineupPage from "./pages/admin/MatchLineupPage";
 import TournamentsPage from "./pages/public/TournamentsPage";
 import TournamentDetailsPage from "./pages/public/TournamentDetailsPage";
 import ManageTournamentsPage from "./pages/admin/ManageTournamentsPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
 import NotFoundPage from "./pages/NotFoundPage";
 
 function App() {
@@ -81,10 +81,7 @@ function App() {
 
           <Route path="matches" element={<ScorerMatchesPage key="matches" />} />
 
-          <Route
-            path="matches/:matchId"
-            element={<PlaceholderPage title="Live Scoring Console" />}
-          />
+          <Route path="matches/:matchId" element={<ScorerMatchPage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
