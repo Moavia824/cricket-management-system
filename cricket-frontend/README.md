@@ -29,6 +29,41 @@ tournaments, matches, teams, players and performance analytics.
 - Net Run Rate standings
 - Tournament leaderboards
 
+## Admin Management Panel Features
+
+- Admin dashboard with resource statistics
+- Tournament management
+- Team management
+- Player management
+- Match scheduling and management
+- Tournament and team-based filtering
+- Form validation and backend error handling
+- Playing XI selection with player eligibility validation
+- Playing XI locking
+- Tournament completion
+- Match abandonment with reason validation
+- Responsive management interface
+
+## Local Development Workspaces
+
+- Public website: http://localhost:5173/
+- Admin panel: http://localhost:5173/admin
+- Scorer workspace: http://localhost:5173/scorer
+
+## Authentication and Deployment Limitations
+
+Authentication, JWT, role-based access control and multiple
+scorer management are intentionally deferred until after
+the functional MVP.
+
+The admin and scorer workspaces are intended for local
+development only. These routes are not protected.
+
+Public deployments must enforce read-only backend access
+until proper authentication and authorization are implemented.
+
+Hiding frontend management controls does not secure backend APIs.
+
 ## Frontend Architecture
 
 ```text
@@ -104,6 +139,9 @@ appropriate backend API routing.
 ## Development Status
 
 - Public website: Implemented
-- Admin management panel: Pending
+- Admin management panel: Implemented
 - Live scorer console: Pending
+- Authentication and authorization: Deferred
+- Multiple scorer management: Deferred
+- End-to-end integration testing: Pending
 - Production deployment: Pending

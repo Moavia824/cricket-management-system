@@ -22,6 +22,9 @@ const navigation = [
 function AdminLayout() {
   return (
     <div className="admin-layout">
+      <a href="#admin-main-content" className="skip-link">
+        Skip to main content
+      </a>
       <aside className="admin-sidebar">
         <Link to="/admin" className="workspace-brand">
           Cricket Admin
@@ -49,7 +52,7 @@ function AdminLayout() {
         </Link>
       </aside>
 
-      <main className="admin-main">
+      <main id="admin-main-content" className="admin-main" tabIndex={-1}>
         <div className="workspace-development-notice">
           Local development workspace — authentication is not enabled.
         </div>

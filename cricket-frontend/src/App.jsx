@@ -65,8 +65,6 @@ function App() {
 
           <Route path="matches" element={<ManageMatchesPage />} />
 
-          <Route path="matches" element={<ManageMatchesPage />} />
-
           <Route path="matches/:matchId/lineup" element={<MatchLineupPage />} />
 
           <Route path="*" element={<NotFoundPage />} />
