@@ -9,6 +9,7 @@ import StatusBadge from "../common/StatusBadge";
 
 import DeliveryControls from "./DeliveryControls";
 import OpeningPlayersForm from "./OpeningPlayersForm";
+import NextPlayerForm from "./NextPlayerForm";
 
 import { formatScore } from "../../utils/cricketFormatters";
 
@@ -28,6 +29,8 @@ function LiveScoringConsole({
   inningsId,
   onSetup,
   onDelivery,
+  onNextBatsman,
+  onNextBowler,
   onRefresh,
   submitting,
   needsRefresh,
@@ -44,7 +47,7 @@ function LiveScoringConsole({
 
   if (!data) return null;
 
-  const { match, innings, players } = data;
+  const { match, innings, players, deliveries } = data;
 
   if (match.status !== "LIVE" || innings.status !== "IN_PROGRESS") {
     return (
@@ -128,6 +131,75 @@ function LiveScoringConsole({
   const requiresBatsman = !innings.currentStriker || !innings.currentNonStriker;
 
   const requiresBowler = !innings.currentBowler;
+
+  const missingBattingPosition =
+    !innings.currentStriker && innings.currentNonStriker
+      ? "Striker"
+      : innings.currentStriker && !innings.currentNonStriker
+        ? "Non-Striker"
+        : null;
+
+  const canSelectNextBatsman =
+    Boolean(missingBattingPosition) && innings.wickets > 0;
+
+  const canSelectNextBowler =
+    requiresBowler && innings.legalBalls > 0 && innings.legalBalls % 6 === 0;
+
+  const dismissedPlayerIds = new Set(innings.dismissedPlayers || []);
+
+  const nextBatsmanCandidates = battingPlayers.map((player) => {
+    let disabledReason = "";
+
+    if (dismissedPlayerIds.has(player._id)) {
+      disabledReason = "Dismissed";
+    } else if (
+      player._id === innings.currentStriker ||
+      player._id === innings.currentNonStriker
+    ) {
+      disabledReason = "Already batting";
+    }
+
+    return {
+      ...player,
+      disabledReason,
+    };
+  });
+
+  const legalDeliveries = deliveries.filter(
+    (delivery) => delivery.isLegalDelivery,
+  );
+
+  const previousBowlerId = legalDeliveries.at(-1)?.bowler?._id;
+
+  const maxOversPerBowler = Math.ceil(innings.oversLimit / 5);
+
+  const bowlingBallCounts = new Map();
+
+  for (const delivery of legalDeliveries) {
+    const bowlerId = delivery.bowler?._id;
+
+    bowlingBallCounts.set(bowlerId, (bowlingBallCounts.get(bowlerId) || 0) + 1);
+  }
+
+  const nextBowlerCandidates = bowlingPlayers.map((player) => {
+    const legalBalls = bowlingBallCounts.get(player._id) || 0;
+
+    const oversBowled = `${Math.floor(legalBalls / 6)}.${legalBalls % 6}`;
+
+    let disabledReason = "";
+
+    if (player._id === previousBowlerId) {
+      disabledReason = "Previous over";
+    } else if (legalBalls >= maxOversPerBowler * 6) {
+      disabledReason = "Maximum overs reached";
+    }
+
+    return {
+      ...player,
+      detail: `${oversBowled} / ${maxOversPerBowler} overs`,
+      disabledReason,
+    };
+  });
 
   const hasEligibleCurrentPlayers =
     battingPlayers.some((player) => player._id === innings.currentStriker) &&
@@ -270,17 +342,66 @@ function LiveScoringConsole({
           </section>
 
           {requiresBatsman || requiresBowler ? (
-            <Card className="scorer-lineup-required">
-              <h2>Player selection required</h2>
+            <>
+              {requiresBatsman &&
+                (canSelectNextBatsman ? (
+                  <NextPlayerForm
+                    title="Select Next Batsman"
+                    description={`Select a batsman for the vacant ${missingBattingPosition.toLowerCase()} position.`}
+                    label={missingBattingPosition}
+                    players={nextBatsmanCandidates}
+                    buttonLabel="Confirm Next Batsman"
+                    emptyMessage="No eligible batsmen are available. Refresh to verify the innings state."
+                    submitting={submitting}
+                    needsRefresh={needsRefresh}
+                    onSubmit={(playerId) =>
+                      onNextBatsman(inningsId, {
+                        player: playerId,
+                      })
+                    }
+                  />
+                ) : (
+                  <Card className="scorer-lineup-required">
+                    <h2>Invalid batting state</h2>
 
-              {requiresBatsman && (
-                <p>A batsman must be selected before the next delivery.</p>
-              )}
+                    <p>
+                      Unable to identify a valid vacant batting position.
+                      Refresh to verify the innings state.
+                    </p>
+                  </Card>
+                ))}
 
-              {requiresBowler && (
-                <p>A bowler must be selected before the next delivery.</p>
-              )}
-            </Card>
+              {requiresBowler &&
+                (canSelectNextBowler && previousBowlerId ? (
+                  <NextPlayerForm
+                    title="Select Next Bowler"
+                    description={
+                      `Previous bowler: ${getPlayerName(previousBowlerId)}. ` +
+                      `Maximum ${maxOversPerBowler} overs per bowler.`
+                    }
+                    label="Bowler"
+                    players={nextBowlerCandidates}
+                    buttonLabel="Confirm Next Bowler"
+                    emptyMessage="No eligible bowlers are available. Refresh to verify the innings state."
+                    submitting={submitting}
+                    needsRefresh={needsRefresh}
+                    onSubmit={(playerId) =>
+                      onNextBowler(inningsId, {
+                        bowler: playerId,
+                      })
+                    }
+                  />
+                ) : (
+                  <Card className="scorer-lineup-required">
+                    <h2>Invalid bowling state</h2>
+
+                    <p>
+                      Unable to verify the completed over. Refresh to check the
+                      current innings state.
+                    </p>
+                  </Card>
+                ))}
+            </>
           ) : (
             <>
               {!hasEligibleCurrentPlayers && (

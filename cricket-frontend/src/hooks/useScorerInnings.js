@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 
-import { getInningsById } from '../api/inningsApi';
+import {
+  getInningsById,
+  getActiveDeliveryHistory,
+} from '../api/inningsApi';
+
 import { getMatchById } from '../api/matchApi';
 import { getPlayers } from '../api/playerApi';
 
@@ -20,12 +24,15 @@ function useScorerInnings(matchId, inningsId) {
       signal: controller.signal,
     };
 
-    Promise.all([
-      getMatchById(matchId, options),
-      getInningsById(inningsId, options),
-      getPlayers(options),
-    ])
-      .then(([match, innings, players]) => {
+    const fetchScoringData = async () => {
+      try {
+        const [match, innings, players] =
+          await Promise.all([
+            getMatchById(matchId, options),
+            getInningsById(inningsId, options),
+            getPlayers(options),
+          ]);
+
         if (
           String(innings.match) !== String(matchId)
         ) {
@@ -34,19 +41,52 @@ function useScorerInnings(matchId, inningsId) {
           );
         }
 
+        let deliveries = [];
+
+        const requiresBowlerHistory =
+          match.status === 'LIVE' &&
+          innings.status === 'IN_PROGRESS' &&
+          !innings.currentBowler &&
+          innings.legalBalls > 0 &&
+          innings.legalBalls % 6 === 0 &&
+          innings.remainingBalls > 0;
+
+        if (requiresBowlerHistory) {
+          deliveries =
+            await getActiveDeliveryHistory(
+              inningsId,
+              options
+            );
+
+          const legalDeliveries = deliveries.filter(
+            (delivery) => delivery.isLegalDelivery
+          );
+
+          if (
+            legalDeliveries.length !== innings.legalBalls ||
+            legalDeliveries.some(
+              (delivery) => !delivery.bowler?._id
+            )
+          ) {
+            throw new Error(
+              'Delivery history does not match the innings state. Refresh to continue.'
+            );
+          }
+        }
+
         if (!controller.signal.aborted) {
           setState({
             data: {
               match,
               innings,
               players,
+              deliveries,
             },
             loading: false,
             error: null,
           });
         }
-      })
-      .catch((error) => {
+      } catch (error) {
         if (controller.signal.aborted) return;
 
         setState({
@@ -59,7 +99,10 @@ function useScorerInnings(matchId, inningsId) {
         });
 
         controller.abort();
-      });
+      }
+    };
+
+    fetchScoringData();
 
     return () => controller.abort();
   }, [matchId, inningsId]);

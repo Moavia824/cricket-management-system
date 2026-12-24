@@ -1,0 +1,44 @@
+.next-player-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.next-player-card > p {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.next-player-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.next-player-count {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.next-player-warning {
+  padding: var(--space-md);
+
+  background: #fffbeb;
+  color: #92400e;
+
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-md);
+
+  font-size: 14px;
+}
+
+.next-player-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 480px) {
+  .next-player-actions .btn {
+    width: 100%;
+  }
+}

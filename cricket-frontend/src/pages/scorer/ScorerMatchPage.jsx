@@ -4,7 +4,12 @@ import { ArrowLeft } from "lucide-react";
 
 import { startMatch } from "../../api/matchApi";
 
-import { setupInnings, recordDelivery } from "../../api/inningsApi";
+import {
+  setupInnings,
+  recordDelivery,
+  selectNextBatsman,
+  selectBowler,
+} from "../../api/inningsApi";
 
 import useMatchScorecard from "../../hooks/useMatchScorecard";
 
@@ -169,6 +174,28 @@ function ScorerMatchContent({ matchId }) {
     return executeMutation(
       () => setupInnings(inningsId, payload),
       "Opening players configured successfully.",
+    );
+  };
+
+  const handleNextBatsman = (inningsId, payload) => {
+    if (match?.status !== "LIVE" || activeInnings?.inningsId !== inningsId) {
+      return;
+    }
+
+    return executeMutation(
+      () => selectNextBatsman(inningsId, payload),
+      "Next batsman selected successfully.",
+    );
+  };
+
+  const handleNextBowler = (inningsId, payload) => {
+    if (match?.status !== "LIVE" || activeInnings?.inningsId !== inningsId) {
+      return;
+    }
+
+    return executeMutation(
+      () => selectBowler(inningsId, payload),
+      "Next bowler selected successfully.",
     );
   };
 
@@ -351,6 +378,8 @@ function ScorerMatchContent({ matchId }) {
                 inningsId={activeInnings.inningsId}
                 onSetup={handleSetup}
                 onDelivery={handleDelivery}
+                onNextBatsman={handleNextBatsman}
+                onNextBowler={handleNextBowler}
                 onRefresh={handleRefresh}
                 submitting={submitting}
                 needsRefresh={scoringActionsBlocked}
