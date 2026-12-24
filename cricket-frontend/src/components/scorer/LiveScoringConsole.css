@@ -1,0 +1,187 @@
+.live-scoring-console {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.scorer-scoreboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.scorer-scoreboard-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.scorer-scoreboard-score {
+  font-size: 56px;
+  line-height: 1;
+  color: var(--color-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.scorer-scoreboard-stats {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(100%, 120px), 1fr));
+  gap: var(--space-md);
+
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+.scorer-scoreboard-stats > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.scorer-scoreboard-stats span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.scorer-scoreboard-stats strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.opening-players-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.opening-players-card > p {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+
+.opening-players-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.opening-players-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+}
+
+.scorer-player-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.scorer-player-field label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.scorer-player-field select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.scorer-player-field select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.opening-players-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.scorer-lineup-required,
+.scoring-ready-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-md);
+}
+
+.scorer-lineup-required {
+  background: #fffbeb;
+  border-color: #fde68a;
+
+  color: #92400e;
+}
+
+.scoring-ready-card p,
+.scorer-lineup-required p {
+  font-size: 14px;
+}
+
+.scorer-current-players-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.scorer-current-player-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+}
+
+.scorer-current-player {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.scorer-current-player span {
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+.scorer-current-player strong {
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .opening-players-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .scorer-current-player-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .scorer-scoreboard-score {
+    font-size: 42px;
+  }
+
+  .scorer-current-player-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .opening-players-actions .btn {
+    width: 100%;
+  }
+}

@@ -3,10 +3,12 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 
 import { startMatch } from '../../api/matchApi';
+import { setupInnings } from '../../api/inningsApi';
 
 import useMatchScorecard from '../../hooks/useMatchScorecard';
 
 import TossForm from '../../components/scorer/TossForm';
+import LiveScoringConsole from '../../components/scorer/LiveScoringConsole';
 import MatchSummary from '../../components/matches/MatchSummary';
 
 import Button from '../../components/common/Button';
@@ -16,71 +18,7 @@ import ErrorState from '../../components/common/ErrorState';
 import EmptyState from '../../components/common/EmptyState';
 import StatusBadge from '../../components/common/StatusBadge';
 
-import { formatScore } from '../../utils/cricketFormatters';
-
 import './ScorerMatchPage.css';
-
-function LiveInningsSummary({ innings }) {
-  const activeInnings = innings.find(
-    (item) => item.status === 'IN_PROGRESS'
-  );
-
-  if (!activeInnings) {
-    return (
-      <EmptyState
-        title="No innings in progress"
-        message="Refresh to check the current match state."
-      />
-    );
-  }
-
-  return (
-    <Card className="scorer-current-innings">
-      <div className="scorer-innings-heading">
-        <h2>
-          Innings {activeInnings.inningsNumber}
-        </h2>
-
-        <StatusBadge
-          status={activeInnings.status}
-        />
-      </div>
-
-      <h3>
-        {activeInnings.battingTeam?.name ||
-          'Unknown batting team'}
-      </h3>
-
-      <strong className="scorer-current-score">
-        {formatScore(activeInnings)}
-      </strong>
-
-      <p>
-        {activeInnings.overs} /{' '}
-        {activeInnings.oversLimit} overs
-      </p>
-
-      <div className="scorer-current-innings-teams">
-        <p>
-          <strong>Batting:</strong>{' '}
-          {activeInnings.battingTeam?.name || '—'}
-        </p>
-
-        <p>
-          <strong>Bowling:</strong>{' '}
-          {activeInnings.bowlingTeam?.name || '—'}
-        </p>
-      </div>
-
-      {activeInnings.target != null && (
-        <p>
-          <strong>Target:</strong>{' '}
-          {activeInnings.target} runs
-        </p>
-      )}
-    </Card>
-  );
-}
 
 function ScorerMatchContent({ matchId }) {
   const {
@@ -102,10 +40,17 @@ function ScorerMatchContent({ matchId }) {
   const [needsRefresh, setNeedsRefresh] =
     useState(false);
 
-  const startLock = useRef(false);
+  const mutationLock = useRef(false);
+
+  const match = scorecard?.match;
+
+  const activeInnings = scorecard?.innings.find(
+    (innings) =>
+      innings.status === 'IN_PROGRESS'
+  );
 
   const handleRefresh = () => {
-    if (startLock.current) return;
+    if (mutationLock.current) return;
 
     setActionError('');
     setSuccessMessage('');
@@ -114,30 +59,29 @@ function ScorerMatchContent({ matchId }) {
     refresh();
   };
 
-  const handleStart = async (payload) => {
+  const executeMutation = async (
+    operation,
+    fallbackMessage
+  ) => {
     if (
-      startLock.current ||
+      mutationLock.current ||
       needsRefresh ||
-      scorecard?.match?.status !== 'SCHEDULED'
+      loading
     ) {
       return;
     }
 
-    startLock.current = true;
+    mutationLock.current = true;
 
     setSubmitting(true);
     setActionError('');
     setSuccessMessage('');
 
     try {
-      const response = await startMatch(
-        matchId,
-        payload
-      );
+      const response = await operation();
 
       setSuccessMessage(
-        response.message ||
-        'Match started successfully.'
+        response.message || fallbackMessage
       );
 
       refresh();
@@ -152,7 +96,7 @@ function ScorerMatchContent({ matchId }) {
       const message =
         error.response?.data?.message ||
         error.message ||
-        'Unable to start the match.';
+        'Unable to complete the scoring operation.';
 
       setNeedsRefresh(mustRefresh);
 
@@ -162,12 +106,38 @@ function ScorerMatchContent({ matchId }) {
           : message
       );
     } finally {
-      startLock.current = false;
+      mutationLock.current = false;
       setSubmitting(false);
     }
   };
 
-  const match = scorecard?.match;
+  const handleStart = (payload) => {
+    if (match?.status !== 'SCHEDULED') {
+      return;
+    }
+
+    return executeMutation(
+      () => startMatch(matchId, payload),
+      'Match started successfully.'
+    );
+  };
+
+  const handleSetup = (
+    inningsId,
+    payload
+  ) => {
+    if (
+      match?.status !== 'LIVE' ||
+      activeInnings?.inningsId !== inningsId
+    ) {
+      return;
+    }
+
+    return executeMutation(
+      () => setupInnings(inningsId, payload),
+      'Opening players configured successfully.'
+    );
+  };
 
   return (
     <div className="scorer-match-page">
@@ -235,9 +205,22 @@ function ScorerMatchContent({ matchId }) {
               needsRefresh={needsRefresh}
             />
           ) : match.status === 'LIVE' ? (
-            <LiveInningsSummary
-              innings={scorecard.innings}
-            />
+            activeInnings ? (
+              <LiveScoringConsole
+                key={activeInnings.inningsId}
+                matchId={matchId}
+                inningsId={activeInnings.inningsId}
+                onSetup={handleSetup}
+                onRefresh={handleRefresh}
+                submitting={submitting}
+                needsRefresh={needsRefresh}
+              />
+            ) : (
+              <EmptyState
+                title="No innings in progress"
+                message="Refresh to check the current match state."
+              />
+            )
           ) : (
             <Card className="scorer-closed-match">
               <StatusBadge status={match.status} />
