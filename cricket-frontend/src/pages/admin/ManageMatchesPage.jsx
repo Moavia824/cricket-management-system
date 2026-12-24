@@ -1,44 +1,36 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from "react";
+import { Link } from "react-router-dom";
 
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search } from "lucide-react";
 
-import useMatches from '../../hooks/useMatches';
-import useTeams from '../../hooks/useTeams';
-import useTournaments from '../../hooks/useTournaments';
+import useMatches from "../../hooks/useMatches";
+import useTeams from "../../hooks/useTeams";
+import useTournaments from "../../hooks/useTournaments";
 
-import {
-  createMatch,
-  updateMatch,
-  deleteMatch,
-} from '../../api/matchApi';
+import { createMatch, updateMatch, deleteMatch } from "../../api/matchApi";
 
-import MatchForm from '../../components/admin/MatchForm';
+import MatchForm from "../../components/admin/MatchForm";
 
-import Button from '../../components/common/Button';
-import Card from '../../components/common/Card';
-import Loader from '../../components/common/Loader';
-import ErrorState from '../../components/common/ErrorState';
-import EmptyState from '../../components/common/EmptyState';
-import StatusBadge from '../../components/common/StatusBadge';
+import Button from "../../components/common/Button";
+import Card from "../../components/common/Card";
+import Loader from "../../components/common/Loader";
+import ErrorState from "../../components/common/ErrorState";
+import EmptyState from "../../components/common/EmptyState";
+import StatusBadge from "../../components/common/StatusBadge";
 
-import {
-  formatMatchDate,
-} from '../../utils/cricketFormatters';
+import { formatMatchDate } from "../../utils/cricketFormatters";
 
-import '../../styles/adminManagement.css';
+import "../../styles/adminManagement.css";
 
 function getErrorMessage(error) {
   const response = error.response?.data;
 
   if (response?.errors) {
-    return Object.values(response.errors).join(' ');
+    return Object.values(response.errors).join(" ");
   }
 
   return (
-    response?.message ||
-    error.message ||
-    'Unable to complete the operation.'
+    response?.message || error.message || "Unable to complete the operation."
   );
 }
 
@@ -64,25 +56,19 @@ function ManageMatchesPage() {
     refresh: refreshTournaments,
   } = useTournaments();
 
-  const [search, setSearch] = useState('');
-  const [tournamentId, setTournamentId] = useState('ALL');
-  const [status, setStatus] = useState('ALL');
+  const [search, setSearch] = useState("");
+  const [tournamentId, setTournamentId] = useState("ALL");
+  const [status, setStatus] = useState("ALL");
 
   const [editor, setEditor] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
-  const [actionError, setActionError] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
+  const [actionError, setActionError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
 
-  const loading =
-    matchesLoading ||
-    teamsLoading ||
-    tournamentsLoading;
+  const loading = matchesLoading || teamsLoading || tournamentsLoading;
 
-  const error =
-    matchesError ||
-    teamsError ||
-    tournamentsError;
+  const error = matchesError || teamsError || tournamentsError;
 
   const refresh = () => {
     refreshMatches();
@@ -90,21 +76,15 @@ function ManageMatchesPage() {
     refreshTournaments();
   };
 
-  const eligibleTournaments = tournaments.filter(
-    (tournament) =>
-      ['UPCOMING', 'LIVE'].includes(
-        tournament.status
-      )
+  const eligibleTournaments = tournaments.filter((tournament) =>
+    ["UPCOMING", "LIVE"].includes(tournament.status),
   );
 
-  const hasSchedulableTournament =
-    eligibleTournaments.some(
-      (tournament) =>
-        teams.filter(
-          (team) =>
-            team.tournament?._id === tournament._id
-        ).length >= 2
-    );
+  const hasSchedulableTournament = eligibleTournaments.some(
+    (tournament) =>
+      teams.filter((team) => team.tournament?._id === tournament._id).length >=
+      2,
+  );
 
   const searchTerm = search.trim().toLowerCase();
 
@@ -117,49 +97,41 @@ function ManageMatchesPage() {
       match.tournament?.name,
     ]
       .filter(Boolean)
-      .join(' ')
+      .join(" ")
       .toLowerCase();
 
     const matchesTournament =
-      tournamentId === 'ALL' ||
-      match.tournament?._id === tournamentId;
+      tournamentId === "ALL" || match.tournament?._id === tournamentId;
 
-    const matchesStatus =
-      status === 'ALL' ||
-      match.status === status;
+    const matchesStatus = status === "ALL" || match.status === status;
 
     return (
-      searchableText.includes(searchTerm) &&
-      matchesTournament &&
-      matchesStatus
+      searchableText.includes(searchTerm) && matchesTournament && matchesStatus
     );
   });
 
   const clearFeedback = () => {
-    setActionError('');
-    setSuccessMessage('');
+    setActionError("");
+    setSuccessMessage("");
   };
 
   const resetFilters = () => {
-    setSearch('');
-    setTournamentId('ALL');
-    setStatus('ALL');
+    setSearch("");
+    setTournamentId("ALL");
+    setStatus("ALL");
   };
 
   const openCreateForm = () => {
     clearFeedback();
 
-    const validSelection =
-      eligibleTournaments.some(
-        (tournament) =>
-          tournament._id === tournamentId
-      );
+    const validSelection = eligibleTournaments.some(
+      (tournament) => tournament._id === tournamentId,
+    );
 
     setEditor({
       match: null,
 
-      initialTournamentId:
-        validSelection ? tournamentId : '',
+      initialTournamentId: validSelection ? tournamentId : "",
     });
   };
 
@@ -184,16 +156,10 @@ function ManageMatchesPage() {
 
     try {
       const response = editor.match
-        ? await updateMatch(
-            editor.match._id,
-            payload
-          )
+        ? await updateMatch(editor.match._id, payload)
         : await createMatch(payload);
 
-      setSuccessMessage(
-        response.message ||
-        'Match saved successfully.'
-      );
+      setSuccessMessage(response.message || "Match saved successfully.");
 
       setEditor(null);
       resetFilters();
@@ -210,17 +176,15 @@ function ManageMatchesPage() {
     if (submitting) return;
 
     const matchName =
-      `${match.teamA?.name || 'Team A'} vs ` +
-      `${match.teamB?.name || 'Team B'}`;
+      `${match.teamA?.name || "Team A"} vs ` +
+      `${match.teamB?.name || "Team B"}`;
 
     const warning =
-      match.status === 'ABANDONED'
-        ? ' Deleting an abandoned match may change tournament standings.'
-        : '';
+      match.status === "ABANDONED"
+        ? " Deleting an abandoned match may change tournament standings."
+        : "";
 
-    const confirmed = window.confirm(
-      `Delete "${matchName}"?${warning}`
-    );
+    const confirmed = window.confirm(`Delete "${matchName}"?${warning}`);
 
     if (!confirmed) return;
 
@@ -230,10 +194,7 @@ function ManageMatchesPage() {
     try {
       const response = await deleteMatch(match._id);
 
-      setSuccessMessage(
-        response.message ||
-        'Match deleted successfully.'
-      );
+      setSuccessMessage(response.message || "Match deleted successfully.");
 
       refreshMatches();
     } catch (error) {
@@ -252,9 +213,7 @@ function ManageMatchesPage() {
           <Button
             variant="secondary"
             onClick={refresh}
-            disabled={
-              loading || submitting || Boolean(editor)
-            }
+            disabled={loading || submitting || Boolean(editor)}
           >
             Refresh
           </Button>
@@ -291,45 +250,34 @@ function ManageMatchesPage() {
 
       {/* Match Scheduling Prerequisites */}
 
-      {!loading &&
-        !error &&
-        !hasSchedulableTournament && (
-          <Card className="management-form-card">
-            <p className="management-muted">
-              An upcoming or live tournament with at least
-              two registered teams is required to schedule
-              a match.
-            </p>
+      {!loading && !error && !hasSchedulableTournament && (
+        <Card className="management-form-card">
+          <p className="management-muted">
+            An upcoming or live tournament with at least two registered teams is
+            required to schedule a match.
+          </p>
 
-            <div className="management-heading-actions">
-              <Link
-                to="/admin/tournaments"
-                className="btn btn--secondary"
-              >
-                Manage Tournaments
-              </Link>
+          <div className="management-heading-actions">
+            <Link to="/admin/tournaments" className="btn btn--secondary">
+              Manage Tournaments
+            </Link>
 
-              <Link
-                to="/admin/teams"
-                className="btn btn--secondary"
-              >
-                Manage Teams
-              </Link>
-            </div>
-          </Card>
-        )}
+            <Link to="/admin/teams" className="btn btn--secondary">
+              Manage Teams
+            </Link>
+          </div>
+        </Card>
+      )}
 
       {/* Create / Edit Match Form */}
 
       {editor && (
         <MatchForm
-          key={editor.match?._id || 'create'}
+          key={editor.match?._id || "create"}
           match={editor.match}
           teams={teams}
           tournaments={tournaments}
-          initialTournamentId={
-            editor.initialTournamentId
-          }
+          initialTournamentId={editor.initialTournamentId}
           onSubmit={handleSave}
           onCancel={closeForm}
           submitting={submitting}
@@ -342,10 +290,7 @@ function ManageMatchesPage() {
       {loading ? (
         <Loader message="Fetching match records..." />
       ) : error ? (
-        <ErrorState
-          message={error}
-          onRetry={refresh}
-        />
+        <ErrorState message={error} onRetry={refresh} />
       ) : (
         <>
           <div className="management-filters">
@@ -357,28 +302,19 @@ function ManageMatchesPage() {
                 aria-label="Search matches"
                 placeholder="Search teams or tournaments..."
                 value={search}
-                onChange={(event) =>
-                  setSearch(event.target.value)
-                }
+                onChange={(event) => setSearch(event.target.value)}
               />
             </div>
 
             <select
               aria-label="Filter matches by tournament"
               value={tournamentId}
-              onChange={(event) =>
-                setTournamentId(event.target.value)
-              }
+              onChange={(event) => setTournamentId(event.target.value)}
             >
-              <option value="ALL">
-                All Tournaments
-              </option>
+              <option value="ALL">All Tournaments</option>
 
               {tournaments.map((tournament) => (
-                <option
-                  key={tournament._id}
-                  value={tournament._id}
-                >
+                <option key={tournament._id} value={tournament._id}>
                   {tournament.name}
                 </option>
               ))}
@@ -387,9 +323,7 @@ function ManageMatchesPage() {
             <select
               aria-label="Filter matches by status"
               value={status}
-              onChange={(event) =>
-                setStatus(event.target.value)
-              }
+              onChange={(event) => setStatus(event.target.value)}
             >
               <option value="ALL">All Statuses</option>
               <option value="SCHEDULED">Scheduled</option>
@@ -398,17 +332,13 @@ function ManageMatchesPage() {
               <option value="ABANDONED">Abandoned</option>
             </select>
 
-            <Button
-              variant="secondary"
-              onClick={resetFilters}
-            >
+            <Button variant="secondary" onClick={resetFilters}>
               Reset Filters
             </Button>
           </div>
 
           <p className="management-muted" role="status">
-            Showing {filteredMatches.length} of{' '}
-            {matches.length} matches
+            Showing {filteredMatches.length} of {matches.length} matches
           </p>
 
           {filteredMatches.length === 0 ? (
@@ -424,10 +354,7 @@ function ManageMatchesPage() {
                 aria-label="Match management table"
                 tabIndex={0}
               >
-                <table
-                  className="management-table"
-                  aria-label="Matches"
-                >
+                <table className="management-table" aria-label="Matches">
                   <thead>
                     <tr>
                       <th scope="col">Match</th>
@@ -441,34 +368,35 @@ function ManageMatchesPage() {
                   <tbody>
                     {filteredMatches.map((match) => {
                       const canEdit =
-                        match.status === 'SCHEDULED' &&
+                        match.status === "SCHEDULED" &&
                         eligibleTournaments.some(
                           (tournament) =>
-                            tournament._id ===
-                            match.tournament?._id
+                            tournament._id === match.tournament?._id,
                         );
 
-                      const canDelete =
-                        ['SCHEDULED', 'ABANDONED']
-                          .includes(match.status);
+                      const canDelete = ["SCHEDULED", "ABANDONED"].includes(
+                        match.status,
+                      );
+
+                      const hasLineup =
+                        (match.teamAPlayers?.length || 0) > 0 ||
+                        (match.teamBPlayers?.length || 0) > 0;
+
+                      const canConfigureLineup =
+                        ["SCHEDULED", "LIVE"].includes(match.status) &&
+                        !hasLineup;
 
                       return (
                         <tr key={match._id}>
                           <th scope="row">
                             <div className="management-match-identity">
-                              <span>
-                                {match.teamA?.name ||
-                                  'Unknown team'}
-                              </span>
+                              <span>{match.teamA?.name || "Unknown team"}</span>
 
                               <span className="management-match-versus">
                                 vs
                               </span>
 
-                              <span>
-                                {match.teamB?.name ||
-                                  'Unknown team'}
-                              </span>
+                              <span>{match.teamB?.name || "Unknown team"}</span>
                             </div>
                           </th>
 
@@ -481,18 +409,14 @@ function ManageMatchesPage() {
                                 {match.tournament.name}
                               </Link>
                             ) : (
-                              'Tournament unavailable'
+                              "Tournament unavailable"
                             )}
                           </td>
 
-                          <td>
-                            {formatMatchDate(match.matchDate)}
-                          </td>
+                          <td>{formatMatchDate(match.matchDate)}</td>
 
                           <td>
-                            <StatusBadge
-                              status={match.status}
-                            />
+                            <StatusBadge status={match.status} />
                           </td>
 
                           <td>
@@ -503,17 +427,19 @@ function ManageMatchesPage() {
                               >
                                 View
                               </Link>
+                              <Link
+                                to={`/admin/matches/${match._id}/lineup`}
+                                className="btn btn--secondary"
+                              >
+                                {canConfigureLineup ? "Set XI" : "View XI"}
+                              </Link>
 
                               <Button
                                 variant="secondary"
                                 disabled={
-                                  submitting ||
-                                  Boolean(editor) ||
-                                  !canEdit
+                                  submitting || Boolean(editor) || !canEdit
                                 }
-                                onClick={() =>
-                                  openEditForm(match)
-                                }
+                                onClick={() => openEditForm(match)}
                               >
                                 Edit
                               </Button>
@@ -521,13 +447,9 @@ function ManageMatchesPage() {
                               <Button
                                 variant="danger"
                                 disabled={
-                                  submitting ||
-                                  Boolean(editor) ||
-                                  !canDelete
+                                  submitting || Boolean(editor) || !canDelete
                                 }
-                                onClick={() =>
-                                  handleDelete(match)
-                                }
+                                onClick={() => handleDelete(match)}
                               >
                                 Delete
                               </Button>

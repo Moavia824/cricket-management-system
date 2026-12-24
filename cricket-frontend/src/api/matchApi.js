@@ -120,3 +120,47 @@ export const deleteMatch = async (matchId) => {
 
   return response.data;
 };
+
+export const getMatchById = async (
+  matchId,
+  { signal } = {}
+) => {
+  const response = await axiosClient.get(
+    `/matches/${matchId}`,
+    { signal }
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to retrieve match details.'
+    );
+  }
+
+  return normalizeMatch(response.data.data);
+};
+
+export const setPlayingXI = async (
+  matchId,
+  payload
+) => {
+  const response = await axiosClient.put(
+    `/matches/${matchId}/lineup`,
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to configure Playing XI.'
+    );
+  }
+
+  return response.data;
+};
