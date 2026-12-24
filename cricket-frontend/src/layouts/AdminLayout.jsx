@@ -1,4 +1,4 @@
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from "react-router-dom";
 
 import {
   LayoutDashboard,
@@ -7,16 +7,16 @@ import {
   Users,
   CalendarDays,
   ArrowLeft,
-} from 'lucide-react';
+} from "lucide-react";
 
-import './WorkspaceLayout.css';
+import "./WorkspaceLayout.css";
 
 const navigation = [
-  { label: 'Dashboard', path: '/admin', icon: LayoutDashboard },
-  { label: 'Tournaments', path: '/admin/tournaments', icon: Trophy },
-  { label: 'Teams', path: '/admin/teams', icon: Shield },
-  { label: 'Players', path: '/admin/players', icon: Users },
-  { label: 'Matches', path: '/admin/matches', icon: CalendarDays },
+  { label: "Dashboard", path: "/admin", icon: LayoutDashboard },
+  { label: "Tournaments", path: "/admin/tournaments", icon: Trophy },
+  { label: "Teams", path: "/admin/teams", icon: Shield },
+  { label: "Players", path: "/admin/players", icon: Users },
+  { label: "Matches", path: "/admin/matches", icon: CalendarDays },
 ];
 
 function AdminLayout() {
@@ -32,9 +32,9 @@ function AdminLayout() {
             <NavLink
               key={path}
               to={path}
-              end={path === '/admin'}
+              end={path === "/admin"}
               className={({ isActive }) =>
-                `workspace-link ${isActive ? 'workspace-link--active' : ''}`
+                `workspace-link ${isActive ? "workspace-link--active" : ""}`
               }
             >
               <Icon size={20} aria-hidden="true" />
@@ -50,6 +50,10 @@ function AdminLayout() {
       </aside>
 
       <main className="admin-main">
+        <div className="workspace-development-notice">
+          Local development workspace — authentication is not enabled.
+        </div>
+
         <Outlet />
       </main>
     </div>

@@ -2,6 +2,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import PublicLayout from "./layouts/PublicLayout";
 import AdminLayout from "./layouts/AdminLayout";
+import AdminDashboardPage from "./pages/admin/AdminDashboardPage";
 import ScorerLayout from "./layouts/ScorerLayout";
 import TeamsPage from "./pages/public/TeamsPage";
 import TeamDetailsPage from "./pages/public/TeamDetailsPage";
@@ -49,7 +50,7 @@ function App() {
         {/* Admin Routes */}
 
         <Route path="admin" element={<AdminLayout />}>
-          <Route index element={<PlaceholderPage title="Admin Dashboard" />} />
+          <Route index element={<AdminDashboardPage />} />
 
           <Route
             path="tournaments"
