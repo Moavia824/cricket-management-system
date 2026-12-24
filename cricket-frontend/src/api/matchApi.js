@@ -164,3 +164,25 @@ export const setPlayingXI = async (
 
   return response.data;
 };
+
+export const abandonMatch = async (
+  matchId,
+  payload
+) => {
+  const response = await axiosClient.post(
+    `/matches/${matchId}/abandon`,
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?.match?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to abandon match.'
+    );
+  }
+
+  return response.data;
+};

@@ -317,3 +317,48 @@
   min-width: 0;
   width: 100%;
 }
+
+/* Lifecycle Management */
+
+.management-warning {
+  padding: 12px 16px;
+
+  border: 1px solid #fde68a;
+  border-radius: var(--radius-md);
+
+  background: #fffbeb;
+  color: #92400e;
+
+  font-size: 14px;
+}
+
+.management-field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 100px;
+
+  padding: 12px;
+  resize: vertical;
+
+  background: var(--color-surface);
+  color: var(--color-text);
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.management-field textarea:disabled {
+  background: var(--color-background);
+  cursor: not-allowed;
+}
+
+.management-abandon-reason {
+  max-width: 220px;
+
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+
+  white-space: normal;
+  overflow-wrap: anywhere;
+}

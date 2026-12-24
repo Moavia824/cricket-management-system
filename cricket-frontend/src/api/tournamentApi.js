@@ -176,3 +176,23 @@ export const deleteTournament = async (tournamentId) => {
 
   return response.data;
 };
+
+export const completeTournament = async (
+  tournamentId
+) => {
+  const response = await axiosClient.post(
+    `/tournaments/${tournamentId}/complete`
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to complete tournament.'
+    );
+  }
+
+  return response.data;
+};
