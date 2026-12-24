@@ -298,3 +298,22 @@
     flex-basis: 100%;
   }
 }
+
+/* Match Management */
+
+.management-match-identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.management-match-versus {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.management-field input[type='datetime-local'] {
+  min-width: 0;
+  width: 100%;
+}

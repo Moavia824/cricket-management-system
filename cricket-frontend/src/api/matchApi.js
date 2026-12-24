@@ -64,3 +64,59 @@ export const getMatchScorecard = async (
 
   return data;
 };
+
+export const createMatch = async (payload) => {
+  const response = await axiosClient.post(
+    '/matches',
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to schedule match.'
+    );
+  }
+
+  return response.data;
+};
+
+export const updateMatch = async (
+  matchId,
+  payload
+) => {
+  const response = await axiosClient.put(
+    `/matches/${matchId}`,
+    payload
+  );
+
+  if (
+    response.data?.success !== true ||
+    !response.data.data?._id
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to reschedule match.'
+    );
+  }
+
+  return response.data;
+};
+
+export const deleteMatch = async (matchId) => {
+  const response = await axiosClient.delete(
+    `/matches/${matchId}`
+  );
+
+  if (response.data?.success !== true) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to delete match.'
+    );
+  }
+
+  return response.data;
+};

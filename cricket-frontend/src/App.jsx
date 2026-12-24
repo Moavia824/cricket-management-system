@@ -13,6 +13,7 @@ import ManagePlayersPage from "./pages/admin/ManagePlayersPage";
 import HomePage from "./pages/public/HomePage";
 import MatchesPage from "./pages/public/MatchesPage";
 import MatchDetailsPage from "./pages/public/MatchDetailsPage";
+import ManageMatchesPage from "./pages/admin/ManageMatchesPage";
 import TournamentsPage from "./pages/public/TournamentsPage";
 import TournamentDetailsPage from "./pages/public/TournamentDetailsPage";
 import ManageTournamentsPage from "./pages/admin/ManageTournamentsPage";
@@ -61,10 +62,7 @@ function App() {
 
           <Route path="players" element={<ManagePlayersPage />} />
 
-          <Route
-            path="matches"
-            element={<PlaceholderPage title="Manage Matches" />}
-          />
+          <Route path="matches" element={<ManageMatchesPage />} />
 
           <Route path="*" element={<NotFoundPage />} />
         </Route>
