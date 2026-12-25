@@ -301,13 +301,6 @@ function LiveScoringConsole({
         </div>
       </Card>
 
-      <DeliveryHistory
-        deliveries={deliveries}
-        submitting={submitting}
-        needsRefresh={needsRefresh}
-        onUndo={(clientEventId) => onUndo(inningsId, clientEventId)}
-      />
-
       {scoringFinished ? (
         <InningsCompletionCard
           innings={innings}
@@ -456,8 +449,17 @@ function LiveScoringConsole({
               />
             </>
           )}
-        </>
+                </>
       )}
+
+      <DeliveryHistory
+        deliveries={deliveries}
+        submitting={submitting}
+        needsRefresh={needsRefresh}
+        onUndo={(clientEventId) =>
+          onUndo(inningsId, clientEventId)
+        }
+      />
     </section>
   );
 }

@@ -32,17 +32,57 @@ const getPendingKey = (matchId) => `cricket-pending-delivery:${matchId}`;
 
 const readPendingDelivery = (matchId) => {
   try {
-    const stored = sessionStorage.getItem(getPendingKey(matchId));
+    const stored = sessionStorage.getItem(
+      getPendingKey(matchId)
+    );
 
-    const delivery = JSON.parse(stored);
-
-    if (delivery?.inningsId && delivery?.payload?.clientEventId) {
-      return delivery;
+    if (stored === null) {
+      return {
+        delivery: null,
+        error: null,
+      };
     }
 
-    return null;
+    const delivery = JSON.parse(stored);
+    const payload = delivery?.payload;
+
+    const validDelivery =
+      typeof delivery?.inningsId === "string" &&
+      /^[a-f0-9]{24}$/i.test(delivery.inningsId) &&
+      typeof payload?.clientEventId === "string" &&
+      payload.clientEventId.trim().length > 0 &&
+      Number.isInteger(payload.runsOffBat) &&
+      payload.runsOffBat >= 0 &&
+      payload.runsOffBat <= 6 &&
+      [0, 4, 6].includes(payload.boundary) &&
+      payload.extras !== null &&
+      typeof payload.extras === "object" &&
+      !Array.isArray(payload.extras) &&
+      (
+        payload.wicket == null ||
+        (
+          typeof payload.wicket.kind === "string" &&
+          typeof payload.wicket.playerOut === "string"
+        )
+      );
+
+    if (!validDelivery) {
+      throw new Error(
+        "Invalid pending delivery data."
+      );
+    }
+
+    return {
+      delivery,
+      error: null,
+    };
   } catch {
-    return null;
+    return {
+      delivery: null,
+      error:
+        "Unable to recover the pending delivery from browser storage. " +
+        "Verify the recorded delivery history before resolving the storage issue.",
+    };
   }
 };
 
@@ -57,9 +97,17 @@ function ScorerMatchContent({ matchId }) {
 
   const [needsRefresh, setNeedsRefresh] = useState(false);
 
-  const [pendingDelivery, setPendingDelivery] = useState(() =>
-    readPendingDelivery(matchId),
-  );
+  const [recovery] = useState(() =>
+  readPendingDelivery(matchId)
+);
+
+const recoveryError = recovery.error;
+
+const [pendingDelivery, setPendingDelivery] =
+  useState(recovery.delivery);
+
+const [pendingResolution, setPendingResolution] =
+  useState(null);
 
   const mutationLock = useRef(false);
 
@@ -70,15 +118,19 @@ function ScorerMatchContent({ matchId }) {
   );
 
   const clearPendingDelivery = () => {
-    try {
-      sessionStorage.removeItem(getPendingKey(matchId));
-    } catch {
-      // Retaining an already recorded event ID is
-      // safer than generating a replacement retry ID.
-    }
+  try {
+    sessionStorage.removeItem(
+      getPendingKey(matchId)
+    );
+  } catch {
+    return false;
+  }
 
-    setPendingDelivery(null);
-  };
+  setPendingDelivery(null);
+  setPendingResolution(null);
+
+  return true;
+};
 
   const handleRefresh = () => {
     if (mutationLock.current) return;
@@ -96,12 +148,13 @@ function ScorerMatchContent({ matchId }) {
     { deliveryAttempt = null } = {},
   ) => {
     if (
-      mutationLock.current ||
-      loading ||
-      (!deliveryAttempt && (needsRefresh || pendingDelivery))
-    ) {
-      return;
-    }
+  mutationLock.current ||
+  loading ||
+  recoveryError ||
+  (!deliveryAttempt && (needsRefresh || pendingDelivery))
+) {
+  return;
+}
 
     mutationLock.current = true;
 
@@ -112,9 +165,23 @@ function ScorerMatchContent({ matchId }) {
     try {
       const response = await operation();
 
-      if (deliveryAttempt) {
-        clearPendingDelivery();
-      }
+      if (
+  deliveryAttempt &&
+  !clearPendingDelivery()
+) {
+  setPendingResolution("confirmed");
+
+  setNeedsRefresh(true);
+
+  setActionError(
+    "Delivery recorded successfully, but browser storage cleanup failed. " +
+    "Clear the resolved request before continuing."
+  );
+
+  refresh();
+
+  return;
+}
 
       setNeedsRefresh(false);
 
@@ -133,9 +200,24 @@ function ScorerMatchContent({ matchId }) {
         error.message ||
         "Unable to complete the scoring operation.";
 
-      if (deliveryAttempt && !uncertainFailure) {
-        clearPendingDelivery();
-      }
+      if (
+  deliveryAttempt &&
+  !uncertainFailure &&
+  !clearPendingDelivery()
+) {
+  setPendingResolution("rejected");
+
+  setNeedsRefresh(true);
+
+  setActionError(
+    `${message} Browser storage cleanup also failed. ` +
+    "Clear the resolved request before continuing."
+  );
+
+  refresh();
+
+  return;
+}
 
       setNeedsRefresh(mustRefresh);
 
@@ -258,16 +340,17 @@ function ScorerMatchContent({ matchId }) {
 
   const handleDelivery = (inningsId, payload) => {
     if (
-      mutationLock.current ||
-      loading ||
-      submitting ||
-      needsRefresh ||
-      pendingDelivery ||
-      match?.status !== "LIVE" ||
-      activeInnings?.inningsId !== inningsId
-    ) {
-      return;
-    }
+  mutationLock.current ||
+  loading ||
+  submitting ||
+  needsRefresh ||
+  recoveryError ||
+  pendingDelivery ||
+  match?.status !== "LIVE" ||
+  activeInnings?.inningsId !== inningsId
+) {
+  return;
+}
 
     let deliveryAttempt;
 
@@ -299,14 +382,44 @@ function ScorerMatchContent({ matchId }) {
   };
 
   const handleRetryDelivery = () => {
-    if (!pendingDelivery || mutationLock.current) {
+  if (
+    !pendingDelivery ||
+    mutationLock.current ||
+    loading ||
+    submitting
+  ) {
+    return;
+  }
+
+  if (pendingResolution) {
+    if (!clearPendingDelivery()) {
+      setActionError(
+        "Browser storage cleanup failed again. " +
+        "Resolve the storage issue before continuing."
+      );
+
       return;
     }
 
-    return submitDelivery(pendingDelivery);
-  };
+    setNeedsRefresh(false);
+    setActionError("");
 
-  const scoringActionsBlocked = needsRefresh || Boolean(pendingDelivery);
+    setSuccessMessage(
+      "Resolved delivery request cleared."
+    );
+
+    refresh();
+
+    return;
+  }
+
+  return submitDelivery(pendingDelivery);
+};
+
+  const scoringActionsBlocked =
+  needsRefresh ||
+  Boolean(pendingDelivery) ||
+  Boolean(recoveryError);
 
   return (
     <div className="scorer-match-page">
@@ -327,6 +440,27 @@ function ScorerMatchContent({ matchId }) {
 
       <h1>Scorer Match Workspace</h1>
 
+      {recoveryError && (
+  <p
+    className="scorer-action-error"
+    role="alert"
+  >
+    {recoveryError}
+
+    {" Scoring is blocked until the issue is resolved and the page is reloaded."}
+  </p>
+)}
+
+{submitting && (
+  <p
+    className="scorer-setup-warning"
+    role="status"
+  >
+    Processing scoring operation.
+    Please wait for confirmation.
+  </p>
+)}
+
       {successMessage && (
         <p className="scorer-action-success" role="status">
           {successMessage}
@@ -341,12 +475,19 @@ function ScorerMatchContent({ matchId }) {
 
       {pendingDelivery && !submitting && (
         <Card className="pending-delivery-card">
-          <h2>Pending Delivery</h2>
+          <h2>
+  {pendingResolution
+    ? "Pending Storage Cleanup"
+    : "Pending Delivery"}
+</h2>
 
-          <p>
-            A previous delivery has not been confirmed. Resolve it before
-            recording another delivery.
-          </p>
+<p>
+  {pendingResolution === "confirmed"
+    ? "The backend has confirmed this delivery. Only browser storage cleanup remains."
+    : pendingResolution === "rejected"
+      ? "The backend has rejected this delivery. Clear the stored request before continuing."
+      : "A previous delivery has not been confirmed. Resolve it before recording another delivery."}
+</p>
 
           <p>Runs off bat: {pendingDelivery.payload.runsOffBat}</p>
 
@@ -395,12 +536,14 @@ function ScorerMatchContent({ matchId }) {
           )}
 
           <Button
-            variant="secondary"
-            onClick={handleRetryDelivery}
-            disabled={loading || submitting}
-          >
-            Retry Same Delivery
-          </Button>
+  variant="secondary"
+  onClick={handleRetryDelivery}
+  disabled={loading || submitting}
+>
+  {pendingResolution
+    ? "Retry Clearing Storage"
+    : "Retry Same Delivery"}
+</Button>
         </Card>
       )}
 

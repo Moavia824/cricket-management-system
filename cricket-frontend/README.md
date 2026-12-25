@@ -44,6 +44,58 @@ tournaments, matches, teams, players and performance analytics.
 - Match abandonment with reason validation
 - Responsive management interface
 
+## Live Scoring Interface Features
+
+- Scorer dashboard and match selection
+- Toss management and match initialization
+- Opening batsman and bowler selection
+- Ball-by-ball scoring
+- Boundary tracking
+- Wide, no-ball, bye and leg-bye scoring
+- Supported wicket and dismissal recording
+- Fielder selection
+- Next batsman and bowler selection
+- Bowling quota validation
+- Strike rotation and over management
+- Recent deliveries and over-wise delivery history
+- Transactional undo integration
+- Idempotent delivery submission
+- Pending delivery recovery
+- Innings completion and automatic target assignment
+- Required run rate tracking
+- Automatic backend match result calculation
+- Public score synchronization using HTTP polling
+
+## Live Score Update Intervals
+
+- Match Centre: 5 seconds during live matches
+- Public dashboard: 10 seconds when live matches exist
+- Matches directory: 15 seconds when live matches exist
+- Tournament details: 20 seconds when live matches exist
+
+Polling pauses when the browser tab is hidden.
+Completed and abandoned individual match scorecards stop
+automatic polling.
+
+## Current Scoring Limitations
+
+The initial MVP supports limited-overs cricket using
+the existing backend business rules.
+
+- T20, ODI and custom limited-overs formats
+- Simplified extras and dismissal combinations
+- No multi-innings Test match scoring
+- No run-out or free-hit enforcement
+- No Super Over or DLS calculation
+- No simultaneous multiple-scorer management
+- No WebSocket-based real-time streaming
+
+Complete innings and match operations require explicit
+confirmation. Completed innings cannot be undone.
+
+Use only one scorer workspace per match during local
+development.
+
 ## Local Development Workspaces
 
 - Public website: http://localhost:5173/
@@ -140,7 +192,8 @@ appropriate backend API routing.
 
 - Public website: Implemented
 - Admin management panel: Implemented
-- Live scorer console: Pending
+- Live scorer console: Implemented
+- Public score synchronization: Implemented
 - Authentication and authorization: Deferred
 - Multiple scorer management: Deferred
 - End-to-end integration testing: Pending

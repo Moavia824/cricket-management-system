@@ -47,15 +47,64 @@ function useScorerInnings(matchId, inningsId) {
         ]);
 
         if (
+          String(match._id) !== String(matchId) ||
+          String(innings._id) !== String(inningsId) ||
           String(innings.match) !== String(matchId)
         ) {
           throw new Error(
-            'This innings does not belong to the selected match.'
+            'The retrieved scoring data does not match the selected match and innings.'
           );
         }
 
+        const eventIds = new Set();
+
+        const dismissedPlayerIds = new Set();
+
         const totals = deliveries.reduce(
           (result, delivery) => {
+            const validSequence =
+              Number.isSafeInteger(
+                delivery.sequence
+              ) &&
+              delivery.sequence >
+                result.previousSequence &&
+              delivery.sequence <
+                innings.nextDeliverySequence;
+
+            const validEventId =
+              typeof delivery.clientEventId ===
+                'string' &&
+              delivery.clientEventId.trim()
+                .length > 0 &&
+              !eventIds.has(
+                delivery.clientEventId
+              );
+
+            const validDelivery =
+              String(delivery.innings) ===
+                String(inningsId) &&
+              delivery.isUndone === false &&
+              typeof delivery.isLegalDelivery ===
+                'boolean' &&
+              delivery.legalBallsBefore ===
+                result.legalBalls &&
+              Boolean(delivery.striker?._id) &&
+              Boolean(delivery.nonStriker?._id) &&
+              Boolean(delivery.bowler?._id) &&
+              validSequence &&
+              validEventId;
+
+            if (!validDelivery) {
+              result.valid = false;
+            }
+
+            eventIds.add(
+              delivery.clientEventId
+            );
+
+            result.previousSequence =
+              delivery.sequence;
+
             result.runs += getDeliveryRuns(
               delivery
             );
@@ -70,6 +119,22 @@ function useScorerInnings(matchId, inningsId) {
 
             if (delivery.wicket) {
               result.wickets += 1;
+
+              const playerId =
+                delivery.wicket.playerOut?._id;
+
+              if (
+                !playerId ||
+                dismissedPlayerIds.has(playerId)
+              ) {
+                result.valid = false;
+              }
+
+              if (playerId) {
+                dismissedPlayerIds.add(
+                  playerId
+                );
+              }
             }
 
             return result;
@@ -79,33 +144,33 @@ function useScorerInnings(matchId, inningsId) {
             extras: 0,
             legalBalls: 0,
             wickets: 0,
+            previousSequence: 0,
+            valid: true,
           }
         );
+
+        const inningsDismissedPlayers =
+          innings.dismissedPlayers || [];
+
+        const dismissedPlayersMatch =
+          inningsDismissedPlayers.length ===
+            dismissedPlayerIds.size &&
+          new Set(inningsDismissedPlayers).size ===
+            inningsDismissedPlayers.length &&
+          inningsDismissedPlayers.every(
+            (playerId) =>
+              dismissedPlayerIds.has(playerId)
+          );
 
         const historyMatchesInnings =
           totals.runs === innings.totalRuns &&
           totals.extras === innings.extras &&
           totals.legalBalls === innings.legalBalls &&
-          totals.wickets === innings.wickets;
+          totals.wickets === innings.wickets &&
+          dismissedPlayersMatch &&
+          totals.valid;
 
-        const validDeliveries = deliveries.every(
-          (delivery, index) =>
-            delivery.isUndone === false &&
-            Boolean(delivery.clientEventId) &&
-            Boolean(delivery.bowler?._id) &&
-            delivery.sequence <
-              innings.nextDeliverySequence &&
-            (
-              index === 0 ||
-              delivery.sequence >
-                deliveries[index - 1].sequence
-            )
-        );
-
-        if (
-          !historyMatchesInnings ||
-          !validDeliveries
-        ) {
+        if (!historyMatchesInnings) {
           throw new Error(
             'Delivery history does not match the innings state. Refresh to continue.'
           );
