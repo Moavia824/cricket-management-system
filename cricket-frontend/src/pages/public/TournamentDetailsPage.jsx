@@ -1,7 +1,9 @@
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Trophy, CalendarDays } from "lucide-react";
 import PointsTable from "../../components/tournaments/PointsTable";
-import useTournamentDetails from "../../hooks/useTournamentDetails";
+import { usePublicTournamentDetails } from "../../hooks/usePublicLiveData";
+
+import LiveRefreshStatus from "../../components/common/LiveRefreshStatus";
 import TournamentLeaderboards from "../../components/tournaments/TournamentLeaderboards";
 import TeamCard from "../../components/teams/TeamCard";
 import Card from "../../components/common/Card";
@@ -39,7 +41,17 @@ function MatchGroup({ title, matches }) {
 }
 
 function TournamentDetailsContent({ tournamentId }) {
-  const { data, loading, error, refresh } = useTournamentDetails(tournamentId);
+  const {
+    data,
+    loading,
+    refreshing,
+    error,
+    staleError,
+    lastUpdated,
+    polling,
+    refreshVersion,
+    refresh,
+  } = usePublicTournamentDetails(tournamentId);
 
   return (
     <div className="tournament-details-page">
@@ -49,23 +61,34 @@ function TournamentDetailsContent({ tournamentId }) {
           All Tournaments
         </Link>
 
-        <Button variant="secondary" onClick={refresh} disabled={loading}>
-          Refresh
+        <Button
+          variant="secondary"
+          onClick={refresh}
+          disabled={loading || refreshing}
+        >
+          {refreshing ? "Refreshing..." : "Refresh"}
         </Button>
       </div>
+
+      <LiveRefreshStatus
+        lastUpdated={lastUpdated}
+        polling={polling}
+        refreshing={refreshing}
+        staleError={staleError}
+      />
 
       {loading ? (
         <Loader message="Fetching tournament details..." />
       ) : error ? (
         <ErrorState message={error} onRetry={refresh} />
       ) : data ? (
-        <TournamentOverview data={data} />
+        <TournamentOverview data={data} refreshVersion={refreshVersion} />
       ) : null}
     </div>
   );
 }
 
-function TournamentOverview({ data }) {
+function TournamentOverview({ data, refreshVersion }) {
   const { tournament, teams, matches } = data;
 
   const liveMatches = matches.filter((match) => match.status === "LIVE");
@@ -81,6 +104,26 @@ function TournamentOverview({ data }) {
   const abandonedMatches = matches.filter(
     (match) => match.status === "ABANDONED",
   );
+
+  const finishedMatchSignature = matches
+    .filter(
+      (match) => match.status === "COMPLETED" || match.status === "ABANDONED",
+    )
+    .map((match) => `${match._id}:${match.status}`)
+    .sort()
+    .join(",");
+
+  const teamSignature = teams
+    .map((team) => team._id)
+    .sort()
+    .join(",");
+
+  const analyticsKey = [
+    tournament._id,
+    refreshVersion,
+    finishedMatchSignature,
+    teamSignature,
+  ].join(":");
 
   const statistics = [
     { label: "Teams", value: teams.length },
@@ -148,15 +191,15 @@ function TournamentOverview({ data }) {
           </div>
         )}
       </section>
-      <PointsTable key={tournament._id} tournamentId={tournament._id} />
-      <PointsTable key={tournament._id} tournamentId={tournament._id} />
-
-      <TournamentLeaderboards
-        key={`leaderboards-${tournament._id}`}
+      <PointsTable
+        key={`points-${analyticsKey}`}
         tournamentId={tournament._id}
       />
 
-      <MatchGroup title="Live Matches" matches={liveMatches} />
+      <TournamentLeaderboards
+        key={`leaderboards-${analyticsKey}`}
+        tournamentId={tournament._id}
+      />
 
       <MatchGroup title="Live Matches" matches={liveMatches} />
 

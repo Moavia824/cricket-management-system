@@ -1,27 +1,26 @@
-import { useState } from 'react';
+import { useState } from "react";
 
-import Button from '../common/Button';
-import EmptyState from '../common/EmptyState';
-import StatusBadge from '../common/StatusBadge';
+import Button from "../common/Button";
+import EmptyState from "../common/EmptyState";
+import StatusBadge from "../common/StatusBadge";
 
-import BattingScorecard from './BattingScorecard';
-import BowlingScorecard from './BowlingScorecard';
-import InningsExtras from './InningsExtras';
-import FallOfWickets from './FallOfWickets';
-import Partnerships from './Partnerships';
+import BattingScorecard from "./BattingScorecard";
+import BowlingScorecard from "./BowlingScorecard";
+import InningsExtras from "./InningsExtras";
+import FallOfWickets from "./FallOfWickets";
+import Partnerships from "./Partnerships";
 
-import { formatScore } from '../../utils/cricketFormatters';
+import { formatScore } from "../../utils/cricketFormatters";
 
-import './Scorecard.css';
+import "./Scorecard.css";
 
 function InningsScorecard({ innings }) {
-  const [selectedInningsId, setSelectedInningsId] =
-    useState(null);
+  const [selectedInningsId, setSelectedInningsId] = useState(null);
 
   const selectedInnings =
-    innings.find(
-      (item) => item.inningsId === selectedInningsId
-    ) || innings[0];
+    innings.find((item) => item.inningsId === selectedInningsId) ||
+    innings.find((item) => item.status === "IN_PROGRESS") ||
+    innings.at(-1);
 
   if (!selectedInnings) {
     return (
@@ -48,22 +47,18 @@ function InningsScorecard({ innings }) {
         aria-label="Select innings"
       >
         {innings.map((item) => {
-          const isActive =
-            item.inningsId === selectedInnings.inningsId;
+          const isActive = item.inningsId === selectedInnings.inningsId;
 
           return (
             <Button
               key={item.inningsId}
-              variant={isActive ? 'primary' : 'secondary'}
+              variant={isActive ? "primary" : "secondary"}
               aria-pressed={isActive}
-              onClick={() =>
-                setSelectedInningsId(item.inningsId)
-              }
+              onClick={() => setSelectedInningsId(item.inningsId)}
             >
-              {item.battingTeam?.shortName ||
-                `Innings ${item.inningsNumber}`}
+              {item.battingTeam?.shortName || `Innings ${item.inningsNumber}`}
 
-              {' Innings'}
+              {" Innings"}
             </Button>
           );
         })}
@@ -75,13 +70,10 @@ function InningsScorecard({ innings }) {
         <div>
           <h3>{selectedInnings.battingTeam?.name}</h3>
 
-          <strong>
-            {formatScore(selectedInnings)}
-          </strong>
+          <strong>{formatScore(selectedInnings)}</strong>
 
           <p>
-            {selectedInnings.overs} /{' '}
-            {selectedInnings.oversLimit} overs
+            {selectedInnings.overs} / {selectedInnings.oversLimit} overs
           </p>
         </div>
 
@@ -90,9 +82,7 @@ function InningsScorecard({ innings }) {
 
       {/* Batting Scorecard */}
 
-      <BattingScorecard
-        batting={selectedInnings.batting || []}
-      />
+      <BattingScorecard batting={selectedInnings.batting || []} />
 
       {/* Extras and Remaining Batsmen */}
 
@@ -104,21 +94,15 @@ function InningsScorecard({ innings }) {
 
       {/* Bowling Scorecard */}
 
-      <BowlingScorecard
-        bowling={selectedInnings.bowling || []}
-      />
+      <BowlingScorecard bowling={selectedInnings.bowling || []} />
 
       {/* Fall of Wickets */}
 
-      <FallOfWickets
-        wickets={selectedInnings.fallOfWickets || []}
-      />
+      <FallOfWickets wickets={selectedInnings.fallOfWickets || []} />
 
       {/* Partnership Analytics */}
 
-      <Partnerships
-        partnerships={selectedInnings.partnerships || []}
-      />
+      <Partnerships partnerships={selectedInnings.partnerships || []} />
     </section>
   );
 }

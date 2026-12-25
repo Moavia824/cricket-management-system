@@ -1,33 +1,37 @@
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { Link, useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
 
-import useMatchScorecard from '../../hooks/useMatchScorecard';
+import { usePublicMatchScorecard } from "../../hooks/usePublicLiveData";
 
-import Button from '../../components/common/Button';
-import Card from '../../components/common/Card';
-import Loader from '../../components/common/Loader';
-import ErrorState from '../../components/common/ErrorState';
-import EmptyState from '../../components/common/EmptyState';
-import StatusBadge from '../../components/common/StatusBadge';
+import LiveRefreshStatus from "../../components/common/LiveRefreshStatus";
 
-import MatchSummary from '../../components/matches/MatchSummary';
-import InningsScorecard from '../../components/matches/InningsScorecard';
+import Button from "../../components/common/Button";
+import Card from "../../components/common/Card";
+import Loader from "../../components/common/Loader";
+import ErrorState from "../../components/common/ErrorState";
+import EmptyState from "../../components/common/EmptyState";
+import StatusBadge from "../../components/common/StatusBadge";
 
-import { formatScore } from '../../utils/cricketFormatters';
+import MatchSummary from "../../components/matches/MatchSummary";
+import InningsScorecard from "../../components/matches/InningsScorecard";
 
-import './MatchDetailsPage.css';
+import { formatScore } from "../../utils/cricketFormatters";
+
+import "./MatchDetailsPage.css";
 
 function MatchDetailsContent({ matchId }) {
   const {
     scorecard,
     loading,
+    refreshing,
     error,
+    staleError,
+    lastUpdated,
+    polling,
     refresh,
-  } = useMatchScorecard(matchId);
-
+  } = usePublicMatchScorecard(matchId);
   return (
     <div className="match-details-page">
-
       {/* Navigation */}
 
       <div className="match-details-navigation">
@@ -39,11 +43,18 @@ function MatchDetailsContent({ matchId }) {
         <Button
           variant="secondary"
           onClick={refresh}
-          disabled={loading}
+          disabled={loading || refreshing}
         >
-          Refresh
+          {refreshing ? "Refreshing..." : "Refresh"}
         </Button>
       </div>
+
+      <LiveRefreshStatus
+        lastUpdated={lastUpdated}
+        polling={polling}
+        refreshing={refreshing}
+        staleError={staleError}
+      />
 
       {/* Loading and Error States */}
 
@@ -57,10 +68,7 @@ function MatchDetailsContent({ matchId }) {
 
           {/* Match Summary */}
 
-          <MatchSummary
-            match={scorecard.match}
-            innings={scorecard.innings}
-          />
+          <MatchSummary match={scorecard.match} innings={scorecard.innings} />
 
           {/* Innings Summary */}
 
@@ -80,9 +88,7 @@ function MatchDetailsContent({ matchId }) {
                     className="innings-summary-card"
                   >
                     <div className="innings-card-header">
-                      <span>
-                        Innings {innings.inningsNumber}
-                      </span>
+                      <span>Innings {innings.inningsNumber}</span>
 
                       <StatusBadge status={innings.status} />
                     </div>
@@ -109,7 +115,6 @@ function MatchDetailsContent({ matchId }) {
           {/* Interactive Innings Scorecard */}
 
           <InningsScorecard innings={scorecard.innings} />
-
         </>
       ) : null}
     </div>
@@ -119,12 +124,7 @@ function MatchDetailsContent({ matchId }) {
 function MatchDetailsPage() {
   const { matchId } = useParams();
 
-  return (
-    <MatchDetailsContent
-      key={matchId}
-      matchId={matchId}
-    />
-  );
+  return <MatchDetailsContent key={matchId} matchId={matchId} />;
 }
 
 export default MatchDetailsPage;

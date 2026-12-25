@@ -1,4 +1,6 @@
-import useDashboard from "../../hooks/useDashboard";
+import { usePublicDashboard } from "../../hooks/usePublicLiveData";
+
+import LiveRefreshStatus from "../../components/common/LiveRefreshStatus";
 
 import Button from "../../components/common/Button";
 import EmptyState from "../../components/common/EmptyState";
@@ -32,17 +34,37 @@ function MatchSection({ title, matches, emptyMessage }) {
 }
 
 function HomePage() {
-  const { dashboard, loading, error, refresh } = useDashboard();
+  const {
+    dashboard,
+    loading,
+    refreshing,
+    error,
+    staleError,
+    lastUpdated,
+    polling,
+    refresh,
+  } = usePublicDashboard();
 
   return (
     <div className="public-dashboard">
       <header className="dashboard-heading">
         <h1>Cricket Dashboard</h1>
 
-        <Button variant="secondary" onClick={refresh} disabled={loading}>
-          Refresh
+        <Button
+          variant="secondary"
+          onClick={refresh}
+          disabled={loading || refreshing}
+        >
+          {refreshing ? "Refreshing..." : "Refresh"}
         </Button>
       </header>
+
+      <LiveRefreshStatus
+        lastUpdated={lastUpdated}
+        polling={polling}
+        refreshing={refreshing}
+        staleError={staleError}
+      />
 
       {loading ? (
         <Loader message="Fetching cricket dashboard..." />

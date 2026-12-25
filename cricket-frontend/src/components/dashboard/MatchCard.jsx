@@ -97,8 +97,12 @@ function MatchCard({ match, showScores = true }) {
           <p>{formatMatchDate(match.matchDate)}</p>
         ) : currentChase ? (
           <p>
-            {currentChase.runsNeeded} runs needed from{" "}
-            {currentChase.remainingBalls} balls
+            {currentChase.runsNeeded === 0
+              ? "Target achieved — awaiting match confirmation"
+              : currentChase.remainingBalls === 0
+                ? "Scoring finished — awaiting match confirmation"
+                : `${currentChase.runsNeeded} runs needed from ` +
+                  `${currentChase.remainingBalls} balls`}
           </p>
         ) : (
           <p>Match in progress</p>

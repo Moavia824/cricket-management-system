@@ -1,7 +1,9 @@
 import { useState, useEffect } from "react";
 import { Search } from "lucide-react";
 
-import useMatches from "../../hooks/useMatches";
+import { usePublicMatches } from "../../hooks/usePublicLiveData";
+
+import LiveRefreshStatus from "../../components/common/LiveRefreshStatus";
 
 import Button from "../../components/common/Button";
 import Loader from "../../components/common/Loader";
@@ -20,7 +22,16 @@ const statusFilters = [
 ];
 
 function MatchesPage() {
-  const { matches, loading, error, refresh } = useMatches();
+  const {
+    matches,
+    loading,
+    refreshing,
+    error,
+    staleError,
+    lastUpdated,
+    polling,
+    refresh,
+  } = usePublicMatches();
 
   const [status, setStatus] = useState("ALL");
   const [search, setSearch] = useState("");
@@ -48,11 +59,11 @@ function MatchesPage() {
 
   const filteredMatches = matches.filter((match) => {
     const matchesStatus =
-  status === "ALL" ||
-  (status === "UPCOMING"
-    ? match.status === "SCHEDULED" &&
-      new Date(match.matchDate).getTime() >= currentTime
-    : match.status === status);
+      status === "ALL" ||
+      (status === "UPCOMING"
+        ? match.status === "SCHEDULED" &&
+          new Date(match.matchDate).getTime() >= currentTime
+        : match.status === status);
 
     const matchesTournament =
       tournamentId === "ALL" || match.tournament?._id === tournamentId;
@@ -84,10 +95,21 @@ function MatchesPage() {
       <header className="matches-heading">
         <h1>Matches</h1>
 
-        <Button variant="secondary" onClick={refresh} disabled={loading}>
-          Refresh
+        <Button
+          variant="secondary"
+          onClick={refresh}
+          disabled={loading || refreshing}
+        >
+          {refreshing ? "Refreshing..." : "Refresh"}
         </Button>
       </header>
+
+      <LiveRefreshStatus
+        lastUpdated={lastUpdated}
+        polling={polling}
+        refreshing={refreshing}
+        staleError={staleError}
+      />
 
       {loading ? (
         <Loader message="Fetching matches..." />
