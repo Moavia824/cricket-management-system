@@ -10,7 +10,7 @@ import StatusBadge from "../common/StatusBadge";
 import DeliveryControls from "./DeliveryControls";
 import OpeningPlayersForm from "./OpeningPlayersForm";
 import NextPlayerForm from "./NextPlayerForm";
-
+import DeliveryHistory from "./DeliveryHistory";
 import { formatScore } from "../../utils/cricketFormatters";
 
 import "./LiveScoringConsole.css";
@@ -31,6 +31,7 @@ function LiveScoringConsole({
   onDelivery,
   onNextBatsman,
   onNextBowler,
+  onUndo,
   onRefresh,
   submitting,
   needsRefresh,
@@ -274,6 +275,13 @@ function LiveScoringConsole({
           )}
         </div>
       </Card>
+
+      <DeliveryHistory
+        deliveries={deliveries}
+        submitting={submitting}
+        needsRefresh={needsRefresh}
+        onUndo={(clientEventId) => onUndo(inningsId, clientEventId)}
+      />
 
       {scoringFinished ? (
         <Card className="scoring-ready-card">

@@ -9,6 +9,7 @@ import {
   recordDelivery,
   selectNextBatsman,
   selectBowler,
+  undoLastDelivery,
 } from "../../api/inningsApi";
 
 import useMatchScorecard from "../../hooks/useMatchScorecard";
@@ -199,6 +200,26 @@ function ScorerMatchContent({ matchId }) {
     );
   };
 
+  const handleUndo = (inningsId, clientEventId) => {
+    if (
+      mutationLock.current ||
+      loading ||
+      submitting ||
+      needsRefresh ||
+      pendingDelivery ||
+      match?.status !== "LIVE" ||
+      activeInnings?.inningsId !== inningsId ||
+      !clientEventId
+    ) {
+      return;
+    }
+
+    return executeMutation(
+      () => undoLastDelivery(inningsId, clientEventId),
+      "Delivery undone successfully.",
+    );
+  };
+
   const submitDelivery = (deliveryAttempt) => {
     return executeMutation(
       () => recordDelivery(deliveryAttempt.inningsId, deliveryAttempt.payload),
@@ -380,6 +401,7 @@ function ScorerMatchContent({ matchId }) {
                 onDelivery={handleDelivery}
                 onNextBatsman={handleNextBatsman}
                 onNextBowler={handleNextBowler}
+                onUndo={handleUndo}
                 onRefresh={handleRefresh}
                 submitting={submitting}
                 needsRefresh={scoringActionsBlocked}

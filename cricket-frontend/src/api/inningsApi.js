@@ -185,3 +185,31 @@ export const getActiveDeliveryHistory = async (
 
   return deliveries;
 };
+
+export const undoLastDelivery = async (
+  inningsId,
+  clientEventId
+) => {
+  const response = await axiosClient.post(
+    `/innings/${inningsId}/undo`,
+    {
+      clientEventId,
+    }
+  );
+
+  const data = response.data?.data;
+
+  if (
+    response.data?.success !== true ||
+    data?.ballEvent?.clientEventId !== clientEventId ||
+    data?.ballEvent?.isUndone !== true ||
+    data?.innings?._id !== inningsId
+  ) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to confirm delivery undo.'
+    );
+  }
+
+  return response.data;
+};

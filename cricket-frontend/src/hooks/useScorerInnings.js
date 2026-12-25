@@ -8,6 +8,11 @@ import {
 import { getMatchById } from '../api/matchApi';
 import { getPlayers } from '../api/playerApi';
 
+import {
+  getDeliveryExtras,
+  getDeliveryRuns,
+} from '../utils/deliveryFormatters';
+
 const initialState = {
   data: null,
   loading: true,
@@ -26,12 +31,20 @@ function useScorerInnings(matchId, inningsId) {
 
     const fetchScoringData = async () => {
       try {
-        const [match, innings, players] =
-          await Promise.all([
-            getMatchById(matchId, options),
-            getInningsById(inningsId, options),
-            getPlayers(options),
-          ]);
+        const [
+          match,
+          innings,
+          players,
+          deliveries,
+        ] = await Promise.all([
+          getMatchById(matchId, options),
+          getInningsById(inningsId, options),
+          getPlayers(options),
+          getActiveDeliveryHistory(
+            inningsId,
+            options
+          ),
+        ]);
 
         if (
           String(innings.match) !== String(matchId)
@@ -41,37 +54,61 @@ function useScorerInnings(matchId, inningsId) {
           );
         }
 
-        let deliveries = [];
-
-        const requiresBowlerHistory =
-          match.status === 'LIVE' &&
-          innings.status === 'IN_PROGRESS' &&
-          !innings.currentBowler &&
-          innings.legalBalls > 0 &&
-          innings.legalBalls % 6 === 0 &&
-          innings.remainingBalls > 0;
-
-        if (requiresBowlerHistory) {
-          deliveries =
-            await getActiveDeliveryHistory(
-              inningsId,
-              options
+        const totals = deliveries.reduce(
+          (result, delivery) => {
+            result.runs += getDeliveryRuns(
+              delivery
             );
 
-          const legalDeliveries = deliveries.filter(
-            (delivery) => delivery.isLegalDelivery
-          );
-
-          if (
-            legalDeliveries.length !== innings.legalBalls ||
-            legalDeliveries.some(
-              (delivery) => !delivery.bowler?._id
-            )
-          ) {
-            throw new Error(
-              'Delivery history does not match the innings state. Refresh to continue.'
+            result.extras += getDeliveryExtras(
+              delivery
             );
+
+            if (delivery.isLegalDelivery) {
+              result.legalBalls += 1;
+            }
+
+            if (delivery.wicket) {
+              result.wickets += 1;
+            }
+
+            return result;
+          },
+          {
+            runs: 0,
+            extras: 0,
+            legalBalls: 0,
+            wickets: 0,
           }
+        );
+
+        const historyMatchesInnings =
+          totals.runs === innings.totalRuns &&
+          totals.extras === innings.extras &&
+          totals.legalBalls === innings.legalBalls &&
+          totals.wickets === innings.wickets;
+
+        const validDeliveries = deliveries.every(
+          (delivery, index) =>
+            delivery.isUndone === false &&
+            Boolean(delivery.clientEventId) &&
+            Boolean(delivery.bowler?._id) &&
+            delivery.sequence <
+              innings.nextDeliverySequence &&
+            (
+              index === 0 ||
+              delivery.sequence >
+                deliveries[index - 1].sequence
+            )
+        );
+
+        if (
+          !historyMatchesInnings ||
+          !validDeliveries
+        ) {
+          throw new Error(
+            'Delivery history does not match the innings state. Refresh to continue.'
+          );
         }
 
         if (!controller.signal.aborted) {
