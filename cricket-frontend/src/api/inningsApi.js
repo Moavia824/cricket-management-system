@@ -213,3 +213,57 @@ export const undoLastDelivery = async (
 
   return response.data;
 };
+
+export const completeInnings = async (
+  inningsId,
+  inningsNumber
+) => {
+  if (![1, 2].includes(inningsNumber)) {
+    throw new Error('Invalid innings number.');
+  }
+
+  const response = await axiosClient.post(
+    `/innings/${inningsId}/complete`
+  );
+
+  const data = response.data?.data;
+
+  if (response.data?.success !== true) {
+    throw new Error(
+      response.data?.message ||
+      'Unable to complete innings.'
+    );
+  }
+
+  if (inningsNumber === 1) {
+    const validTransition =
+      data?.firstInnings?._id === inningsId &&
+      data.firstInnings.status === 'COMPLETED' &&
+      Boolean(data?.secondInnings?._id) &&
+      data.secondInnings.inningsNumber === 2 &&
+      data.secondInnings.status === 'IN_PROGRESS' &&
+      data.secondInnings.target ===
+        data.firstInnings.totalRuns + 1;
+
+    if (!validTransition) {
+      throw new Error(
+        'Unable to confirm second innings initialization.'
+      );
+    }
+  } else {
+    const validCompletion =
+      data?.firstInnings?.status === 'COMPLETED' &&
+      data?.secondInnings?._id === inningsId &&
+      data.secondInnings.status === 'COMPLETED' &&
+      data?.match?.status === 'COMPLETED' &&
+      ['WIN', 'TIE'].includes(data?.result?.type);
+
+    if (!validCompletion) {
+      throw new Error(
+        'Unable to confirm match completion.'
+      );
+    }
+  }
+
+  return response.data;
+};

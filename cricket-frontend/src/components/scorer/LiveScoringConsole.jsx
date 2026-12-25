@@ -11,6 +11,7 @@ import DeliveryControls from "./DeliveryControls";
 import OpeningPlayersForm from "./OpeningPlayersForm";
 import NextPlayerForm from "./NextPlayerForm";
 import DeliveryHistory from "./DeliveryHistory";
+import InningsCompletionCard from "./InningsCompletionCard";
 import { formatScore } from "../../utils/cricketFormatters";
 
 import "./LiveScoringConsole.css";
@@ -32,6 +33,7 @@ function LiveScoringConsole({
   onNextBatsman,
   onNextBowler,
   onUndo,
+  onComplete,
   onRefresh,
   submitting,
   needsRefresh,
@@ -232,6 +234,17 @@ function LiveScoringConsole({
       ? ((innings.totalRuns * 6) / innings.legalBalls).toFixed(2)
       : "—";
 
+  const isChasing = innings.target != null;
+
+  const runsRequired = isChasing
+    ? Math.max(0, innings.target - innings.totalRuns)
+    : null;
+
+  const requiredRunRate =
+    isChasing && !scoringFinished && innings.remainingBalls > 0
+      ? ((runsRequired * 6) / innings.remainingBalls).toFixed(2)
+      : "—";
+
   return (
     <section className="live-scoring-console">
       <Card className="scorer-scoreboard">
@@ -267,11 +280,23 @@ function LiveScoringConsole({
             <strong>{innings.remainingBalls}</strong>
           </div>
 
-          {innings.target != null && (
-            <div>
-              <span>Target</span>
-              <strong>{innings.target}</strong>
-            </div>
+          {isChasing && (
+            <>
+              <div>
+                <span>Target</span>
+                <strong>{innings.target}</strong>
+              </div>
+
+              <div>
+                <span>Runs Required</span>
+                <strong>{runsRequired}</strong>
+              </div>
+
+              <div>
+                <span>Required Run Rate</span>
+                <strong>{requiredRunRate}</strong>
+              </div>
+            </>
           )}
         </div>
       </Card>
@@ -284,14 +309,12 @@ function LiveScoringConsole({
       />
 
       {scoringFinished ? (
-        <Card className="scoring-ready-card">
-          <h2>Scoring finished</h2>
-
-          <p>
-            This innings has reached a scoring limit. Innings completion will be
-            handled separately.
-          </p>
-        </Card>
+        <InningsCompletionCard
+          innings={innings}
+          submitting={submitting}
+          needsRefresh={needsRefresh}
+          onComplete={() => onComplete(inningsId)}
+        />
       ) : !hasPlayingXI ? (
         <Card className="scorer-lineup-required">
           <h2>Playing XI Required</h2>

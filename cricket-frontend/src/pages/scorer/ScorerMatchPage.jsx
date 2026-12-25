@@ -10,6 +10,7 @@ import {
   selectNextBatsman,
   selectBowler,
   undoLastDelivery,
+  completeInnings,
 } from "../../api/inningsApi";
 
 import useMatchScorecard from "../../hooks/useMatchScorecard";
@@ -220,6 +221,33 @@ function ScorerMatchContent({ matchId }) {
     );
   };
 
+  const handleCompleteInnings = (inningsId) => {
+    if (
+      mutationLock.current ||
+      loading ||
+      submitting ||
+      needsRefresh ||
+      pendingDelivery ||
+      match?.status !== "LIVE" ||
+      activeInnings?.inningsId !== inningsId
+    ) {
+      return;
+    }
+
+    const inningsNumber = activeInnings.inningsNumber;
+
+    if (![1, 2].includes(inningsNumber)) {
+      return;
+    }
+
+    return executeMutation(
+      () => completeInnings(inningsId, inningsNumber),
+      inningsNumber === 1
+        ? "First innings completed successfully."
+        : "Match completed successfully.",
+    );
+  };
+
   const submitDelivery = (deliveryAttempt) => {
     return executeMutation(
       () => recordDelivery(deliveryAttempt.inningsId, deliveryAttempt.payload),
@@ -402,6 +430,7 @@ function ScorerMatchContent({ matchId }) {
                 onNextBatsman={handleNextBatsman}
                 onNextBowler={handleNextBowler}
                 onUndo={handleUndo}
+                onComplete={handleCompleteInnings}
                 onRefresh={handleRefresh}
                 submitting={submitting}
                 needsRefresh={scoringActionsBlocked}
@@ -416,9 +445,17 @@ function ScorerMatchContent({ matchId }) {
             <Card className="scorer-closed-match">
               <StatusBadge status={match.status} />
 
-              <h2>Scoring unavailable</h2>
+              <h2>
+                {match.status === "COMPLETED"
+                  ? "Match Completed"
+                  : "Scoring Unavailable"}
+              </h2>
 
-              <p>This match is not available for scoring.</p>
+              <p>
+                {match.status === "COMPLETED"
+                  ? "The match result has been finalized. No further scoring or undo operations are available."
+                  : "This match is not available for scoring."}
+              </p>
 
               <Link to={`/matches/${matchId}`} className="btn btn--secondary">
                 View Public Scorecard
