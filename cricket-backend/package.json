@@ -4,7 +4,9 @@
   "main": "index.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node --test"
+    "test": "node --test",
+    "start:e2e": "node server.js --e2e",
+    "reset:e2e": "node test-utils/resetE2EDatabase.js"
   },
   "keywords": [],
   "author": "",
