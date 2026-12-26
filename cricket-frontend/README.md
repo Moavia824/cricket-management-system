@@ -12,6 +12,7 @@ tournaments, matches, teams, players and performance analytics.
 - Lucide React
 - CSS
 - ESLint
+- Playwright
 
 ## Public Website Features
 
@@ -188,13 +189,211 @@ npm run preview
 Production hosting must provide SPA route fallback and
 appropriate backend API routing.
 
+## Automated End-to-End Testing
+
+The frontend uses Playwright for automated browser-based
+testing against a real backend and an isolated MongoDB
+test database.
+
+The E2E test suite contains 151 passing tests.
+
+### Test Coverage
+
+- Application smoke tests
+- E2E environment verification
+- Reusable test data fixtures
+- Public website navigation
+- Dashboard and match directory
+- Tournament, team, and player profiles
+- Search, filters, and responsive layouts
+- Admin CRUD operations
+- Playing XI selection and locking
+- Tournament and match lifecycle operations
+- Toss and innings initialization
+- Ball-by-ball scoring
+- Extras and dismissal handling
+- Batsman and bowler replacement
+- Delivery history and transactional undo
+- Innings and match completion
+- Scorer recovery and data integrity
+- Public live score synchronization
+- Full-stack tournament workflow and analytics
+
+### E2E Environment Architecture
+
+| Component | Development | E2E Testing |
+|---|---|---|
+| Frontend port | 5173 | 5174 |
+| Backend port | 8000 | 8001 |
+| Database | cricket-management | cricket-management-test |
+| Environment file | Backend .env | Backend .env.e2e |
+
+The E2E environment is intentionally isolated from the
+normal development environment.
+
+Playwright automatically starts and stops the dedicated
+frontend and backend servers.
+
+### E2E Setup
+
+Install the backend and frontend dependencies before
+running the browser tests.
+
+From the frontend directory, install Chromium:
+
+```bash
+npx playwright install chromium
+```
+
+Create a dedicated MongoDB Atlas database user:
+
+```text
+Username: cricket-e2e-user
+Database: cricket-management-test
+Role: readWrite
+```
+
+Restrict this database user to the test database only.
+
+Create the following file inside the backend directory:
+
+```text
+cricket-backend/.env.e2e
+```
+
+Configure the dedicated test database connection:
+
+```env
+E2E_MONGODB_URI=mongodb+srv://cricket-e2e-user:<password>@<cluster>/cricket-management-test?retryWrites=true&w=majority
+```
+
+Replace the placeholders with the appropriate
+credentials and Atlas cluster hostname.
+
+Ensure that MongoDB Atlas network access permits
+connections from your testing environment.
+
+Keep the frontend API base URL configured as:
+
+```env
+VITE_API_BASE_URL=/api
+```
+
+Never commit actual database credentials or the
+`.env.e2e` file.
+
+### Database Safety
+
+The E2E environment implements multiple safeguards:
+
+- Dedicated database name validation
+- Dedicated database username validation
+- Separate backend environment configuration
+- Connected database identity verification
+- Frontend proxy verification
+- Explicit database reset confirmation
+- Automated database cleanup before the test suite
+- Reusable test data fixtures
+- Sequential test execution using one worker
+
+The reset utility deletes test records from the
+dedicated E2E database.
+
+Never configure the E2E environment to use a
+development or production database.
+
+### Running Tests
+
+Run the complete E2E suite:
+
+```bash
+npm run test:e2e
+```
+
+Run a specific test file:
+
+```bash
+npm run test:e2e -- tests/e2e/smoke.spec.js
+```
+
+Run tests in a visible browser:
+
+```bash
+npm run test:e2e:headed
+```
+
+Open Playwright UI mode:
+
+```bash
+npm run test:e2e:ui
+```
+
+View the latest HTML test report:
+
+```bash
+npm run test:e2e:report
+```
+
+### Test Artifacts
+
+Playwright generates diagnostic artifacts for failed
+tests, including:
+
+- Screenshots
+- Video recordings
+- Execution traces
+- HTML test reports
+
+Generated test artifacts are excluded from Git.
+
+### Manual Test Database Reset
+
+When necessary, run the following command from the
+backend directory:
+
+```bash
+npm run reset:e2e -- --confirm-e2e-reset
+```
+
+This operation deletes records from the isolated
+test database.
+
+A manual reset is not required before a normal
+Playwright test run because global setup performs
+the cleanup automatically.
+
+Do not perform a manual reset while tests are running.
+
+### Final Regression Results
+
+| Verification | Result |
+|---|---|
+| Backend automated tests | 37/37 passed |
+| Playwright E2E tests | 151/151 passed |
+| Total automated tests | 188/188 passed |
+| Frontend ESLint | Passed |
+| Frontend production build | Passed |
+| Manual MVP acceptance testing | Passed |
+
+The complete Playwright suite was executed successfully
+in approximately 10.5 minutes using Chromium.
+
 ## Development Status
 
-- Public website: Implemented
-- Admin management panel: Implemented
-- Live scorer console: Implemented
-- Public score synchronization: Implemented
+- Public website: Completed
+- Admin management panel: Completed
+- Live scorer console: Completed
+- Public score synchronization: Completed
+- Backend and frontend integration: Completed
+- Manual end-to-end MVP acceptance testing: Passed
+- Isolated E2E testing environment: Implemented
+- Automated backend testing: 37 tests passed
+- Automated Playwright testing: 151 tests passed
+- Full-stack workflow testing: Passed
+- ESLint verification: Passed
+- Production build verification: Passed
+- Functional MVP: Completed
 - Authentication and authorization: Deferred
-- Multiple scorer management: Deferred
-- End-to-end integration testing: Pending
-- Production deployment: Pending
+- Multiple-scorer management: Deferred
+- Advanced cricket rules: Deferred
+- Production hardening and deployment: Pending
